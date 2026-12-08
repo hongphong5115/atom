@@ -196,7 +196,50 @@ def plot_dislocation_images():
     plt.close(figure)
 
 
+def plot_elastic_fits():
+    fit_fig, fit_axes = plt.subplots(2, 2, figsize=(8.2, 6.2), layout="constrained")
+    yield_fig, yield_axes = plt.subplots(2, 2, figsize=(8.2, 6.2), layout="constrained")
+    for radius, fit_ax, yield_ax in zip(RADII, fit_axes.flat, yield_axes.flat):
+        work = RESULTS / f"r{radius}"
+        data = load_csv(work / "tension.csv")
+        metrics = json.loads((work / "mechanics.json").read_text())
+        strain, stress = data["strain"], data["stress_GPa"]
+        slope, intercept = metrics["E_GPa"], metrics["intercept_GPa"]
+        elastic = (strain >= -1e-10) & (strain <= 0.005 + 1e-10)
+        fit_ax.scatter(strain[elastic], stress[elastic], s=12, color="#3574a5", label="Điểm mô phỏng")
+        x_fit = np.array([0, 0.005])
+        fit_ax.plot(x_fit, slope*x_fit + intercept, "--", color="#c45f1a", label="Hồi quy tuyến tính")
+        sign = "+" if intercept >= 0 else "−"
+        annotation = f"σ = {slope:.2f}ε {sign} {abs(intercept):.3f}\nR² = {metrics['fit_r2']:.3f}"
+        fit_ax.text(.04, .94, annotation, transform=fit_ax.transAxes, va="top", fontsize=9,
+                    bbox=dict(facecolor="white", alpha=.9, edgecolor="none"))
+        fit_ax.set_ylim(top=max(stress[elastic]) + .30)
+        fit_ax.set_xlim(-.0002, .0052)
+        point = metrics["yield_strain"]
+        end = min(strain[-1], (point * 1.18 if point is not None else strain[-1]))
+        select = strain <= end
+        yield_ax.plot(strain[select], stress[select], color="#3574a5", label="Đường mô phỏng")
+        offset_x = np.array([0.002, end])
+        yield_ax.plot(offset_x, slope*(offset_x - 0.002) + intercept, "--", color="#c45f1a",
+                      label="Đường lệch 0,2%")
+        if point is not None:
+            y = metrics["yield_GPa"]
+            yield_ax.scatter(point, y, color="#c45f1a", marker="x", s=55, zorder=4)
+            yield_ax.annotate(f"{y:.2f} GPa", (point, y), xytext=(-5, -14),
+                              textcoords="offset points", ha="right", fontsize=9)
+        yield_ax.set_xlim(0, end)
+        for ax in (fit_ax, yield_ax):
+            ax.set(title=f"r = {radius}", xlabel="Biến dạng kỹ thuật", ylabel="Ứng suất (GPa)")
+            ax.xaxis.set_major_formatter(PercentFormatter(xmax=1))
+            ax.grid(alpha=.2)
+    for figure, axes, name in ((fit_fig, fit_axes, "elastic-fit"), (yield_fig, yield_axes, "yield-offset")):
+        figure.legend(*axes.flat[0].get_legend_handles_labels(), ncols=2, loc="outside upper center")
+        figure.savefig(FIGURES / f"{name}.pdf")
+        plt.close(figure)
+
+
 def plot_summary():
+    plot_elastic_fits()
     plot_models()
     plot_models_3d()
     plot_dislocation_images()

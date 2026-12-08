@@ -80,6 +80,33 @@ def export_workbook():
                          f"='Tính cơ tính'!B{row}*B{index}+'Tính cơ tính'!C{row}",
                          f"='Tính cơ tính'!B{row}*(B{index}-{offset})+'Tính cơ tính'!C{row}",
                          f"=C{index}-E{index}", strain <= 0.005 + 1e-10))
+        elastic_count = int(sum(data["strain"] <= 0.005 + 1e-10))
+        limit = (min(float(data["strain"][-1]), 1.18 * meta["yield_strain"])
+                 if meta["yield_strain"] is not None else float(data["strain"][-1]))
+        yield_count = int(sum(data["strain"] <= limit))
+        for title, column, count, start, position in (
+            ("Hồi quy đàn hồi (0–0,5%)", 4, elastic_count, 2, "I2"),
+            ("Ứng suất chảy theo đường lệch 0,2%", 5, yield_count, 22, "I29"),
+        ):
+            detail = ScatterChart(scatterStyle="line")
+            detail.title = f"{title} · r={radius}"
+            detail.x_axis.title = "Biến dạng kỹ thuật"
+            detail.x_axis.numFmt = "0.0%"
+            detail.y_axis.title = "Ứng suất kéo (GPa)"
+            detail.x_axis.scaling.min = 0
+            detail.x_axis.scaling.max = 0.005 if column == 4 else limit
+            detail.width, detail.height = 21, 13
+            for y_col, first_row, label, rgb in (
+                (3, 2, "Mô phỏng", "3574A5"),
+                (column, start, "Hồi quy" if column == 4 else "Đường lệch 0,2%", "C45F1A"),
+            ):
+                trace = Series(Reference(calc, min_col=y_col, min_row=first_row, max_row=count+1),
+                               Reference(calc, min_col=2, min_row=first_row, max_row=count+1), title=label)
+                trace.graphicalProperties.line.solidFill = rgb
+                if y_col != 3:
+                    trace.graphicalProperties.line.prstDash = "dash"
+                detail.series.append(trace)
+            calc.add_chart(detail, position)
         tension = workbook[f"Kéo r{radius}"]
         series = Series(Reference(tension, min_col=12, min_row=2, max_row=tension.max_row),
                         Reference(tension, min_col=11, min_row=2, max_row=tension.max_row), title=f"r={radius}")

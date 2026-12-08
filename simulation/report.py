@@ -54,6 +54,8 @@ def generate():
     lines.extend([
         r"\section{Đáp ứng cơ học}",
         r"\plot{stress.pdf}{1}{Ứng suất kéo theo biến dạng kỹ thuật. Dấu tròn đánh dấu cực đại, dấu chéo là điểm chảy quy ước.}",
+        r"\plot{elastic-fit.pdf}{1}{Đường hồi quy tuyến tính trong cửa sổ biến dạng 0--0,5\%. Phương trình dùng biến dạng dạng tỷ số và ứng suất GPa. Độ dốc là mô-đun Young.}",
+        r"\plot{yield-offset.pdf}{1}{Đường song song với hồi quy đàn hồi, dịch 0,2 điểm phần trăm theo biến dạng. Dấu chéo chỉ giao điểm dùng để xác định ứng suất chảy.}",
         r"\begin{table}[H]\centering",
         r"\caption{Cơ tính xác định từ quỹ đạo của mỗi mẫu.}",
         r"\begin{tabular}{rrrrrrr}\toprule",
