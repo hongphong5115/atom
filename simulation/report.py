@@ -25,8 +25,8 @@ def scalar(value, digits=2):
 
 def generate():
     metrics = [json.loads((RESULTS / f"r{r}/mechanics.json").read_text()) for r in RADII]
-    lines = [
-        r"\chapter{Kết quả và thảo luận}",
+    blocks = {}
+    blocks["balanceresults"] = lines = [
         r"\begin{table}[H]\centering",
         r"\caption{Thành phần và trạng thái cuối cân bằng. Nhiệt độ là trung bình 5 ps cuối.}",
         r"\begin{tabular}{rrrrrr}\toprule",
@@ -40,10 +40,12 @@ def generate():
                                  scalar(case["average_T_K"]) + stable]) + r"\\")
     lines.extend([
         r"\bottomrule\end{tabular}\end{table}",
-        r"\plot{models-3d.pdf}{0.83}{Phối cảnh 3D từ tọa độ Atomsk. Màu vàng là Cu. Chỉ hiện một phần nguyên tử Ni ở mặt ngoài để thấy lõi.}",
-        r"\plot{models.pdf}{0.73}{Tiết diện qua tâm của bốn mô hình ban đầu. Lõi Cu xuyên theo trục $y$.}",
         r"\plot{equilibrium.pdf}{0.92}{Tổng thế năng và nhiệt độ trong quá trình cân bằng. Đường chấm là mức 300 K.}",
     ])
+    blocks["modelresults"] = [
+        r"\plot{models-3d.pdf}{0.83}{Phối cảnh 3D từ tọa độ Atomsk. Màu vàng là Cu. Chỉ hiện một phần nguyên tử Ni ở mặt ngoài để thấy lõi.}",
+        r"\plot{models.pdf}{0.73}{Tiết diện qua tâm của bốn mô hình ban đầu. Lõi Cu xuyên theo trục $y$.}",
+    ]
     unstable = [str(c["radius"]) for c in metrics if not c["stable"]]
     if unstable:
         lines.append("Dấu * chỉ mẫu chưa đạt tiêu chí cân bằng ở 100 ps. "
@@ -51,7 +53,7 @@ def generate():
     else:
         lines.append("Cả bốn mẫu đạt các tiêu chí ổn định giữa hai cửa sổ 5 ps cuối. "
                      "Tổng thế năng phụ thuộc vào thành phần và được dùng để theo dõi sự ổn định của từng mẫu.")
-    lines.extend([
+    blocks["tensionresults"] = lines = [
         r"\section{Đáp ứng cơ học}",
         r"\plot{stress.pdf}{1}{Ứng suất kéo theo biến dạng kỹ thuật. Dấu tròn đánh dấu cực đại, dấu chéo là điểm chảy quy ước.}",
         r"\plot{elastic-fit.pdf}{1}{Đường hồi quy tuyến tính trong cửa sổ biến dạng 0--0,5\%. Phương trình dùng biến dạng dạng tỷ số và ứng suất GPa. Độ dốc là mô-đun Young.}",
@@ -60,7 +62,7 @@ def generate():
         r"\caption{Cơ tính xác định từ quỹ đạo của mỗi mẫu.}",
         r"\begin{tabular}{rrrrrrr}\toprule",
         r"$r$ & $E$ (GPa) & $R^2$ & $\sigma_{0.2}$ (GPa) & $\varepsilon_{0.2}$ & $\sigma_{\max}$ (GPa) & $\varepsilon_{\max}$\\\midrule",
-    ])
+    ]
     for c in metrics:
         lines.append(" & ".join([str(c["radius"]), scalar(c["E_GPa"]), scalar(c["fit_r2"], 3),
                                  scalar(c["yield_GPa"]), pct(c["yield_strain"]),
@@ -78,12 +80,12 @@ def generate():
         lines.append(r"Dấu gạch ngang chỉ mẫu chưa có giao điểm lệch 0,2\% theo tiêu chí đã đặt.")
     if any(c["peak_at_end"] for c in metrics):
         lines.append(r"Mẫu có cực đại tại 20\% vẫn có thể đạt ứng suất lớn hơn nếu kéo tiếp.")
-    lines.extend([
-        r"\section{Cấu trúc cục bộ và lệch mạng}",
+    blocks["structureresults"] = lines = [
+        r"\section{Sự biến thiên cấu trúc và lệch mạng}",
         r"\plot{phases.pdf}{1}{Tỷ phần môi trường tinh thể cục bộ theo thời gian kéo, phân loại bằng OVITO PTM.}",
         r"\plot{dxa-networks.pdf}{0.88}{Hình chiếu theo trục $y$ của đường lệch ở khung có mật độ DXA lớn nhất. Màu phân biệt các đường.}",
         r"\plot{dislocations.pdf}{0.94}{Tổng chiều dài và mật độ đường lệch nhận dạng bằng OVITO DXA.}",
-    ])
+    ]
     for c in metrics:
         r = c["radius"]
         micro = load_csv(RESULTS / f"r{r}/microstructure.csv")
@@ -113,7 +115,7 @@ def generate():
     lines.append("So sánh các mốc trên cùng trục biến dạng cho phép kiểm tra đường lệch và sự mất trật tự FCC "
                  "xuất hiện trước, gần hay sau cực đại ứng suất. Độ phân giải của quỹ đạo là 0,2 điểm phần trăm biến dạng.")
     lines.append(r"\input{discussion.tex}")
-    lines.append(r"\chapter{Kết luận}")
+    blocks["conclusionresults"] = lines = []
     weakest = min(metrics, key=lambda c: c["peak_GPa"])
     strongest = max(metrics, key=lambda c: c["peak_GPa"])
     swing = strongest["peak_GPa"] - weakest["peak_GPa"]
@@ -125,7 +127,11 @@ def generate():
         "Các bản đồ PTM và kết quả DXA cho biết thời điểm và vị trí biến dạng cục bộ "
         "trong cùng quá trình mà các đường ứng suất--biến dạng mô tả."
     )
-    (REPORT / "observations.tex").write_text("\n\n".join(lines) + "\n")
+    definitions = [
+        "\\newcommand{\\" + name + "}{%\n" + "\n\n".join(content) + "\n}"
+        for name, content in blocks.items()
+    ]
+    (REPORT / "observations.tex").write_text("\n\n".join(definitions) + "\n")
 
 
 if __name__ == "__main__":

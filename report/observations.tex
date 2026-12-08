@@ -1,5 +1,4 @@
-\chapter{Kết quả và thảo luận}
-
+\newcommand{\balanceresults}{%
 \begin{table}[H]\centering
 
 \caption{Thành phần và trạng thái cuối cân bằng. Nhiệt độ là trung bình 5 ps cuối.}
@@ -18,14 +17,18 @@ $r$ & Cu & Ni & Tỷ phần Cu & Thời gian (ps) & $T$ (K)\\\midrule
 
 \bottomrule\end{tabular}\end{table}
 
-\plot{models-3d.pdf}{0.83}{Phối cảnh 3D từ tọa độ Atomsk. Màu vàng là Cu. Chỉ hiện một phần nguyên tử Ni ở mặt ngoài để thấy lõi.}
-
-\plot{models.pdf}{0.73}{Tiết diện qua tâm của bốn mô hình ban đầu. Lõi Cu xuyên theo trục $y$.}
-
 \plot{equilibrium.pdf}{0.92}{Tổng thế năng và nhiệt độ trong quá trình cân bằng. Đường chấm là mức 300 K.}
 
 Cả bốn mẫu đạt các tiêu chí ổn định giữa hai cửa sổ 5 ps cuối. Tổng thế năng phụ thuộc vào thành phần và được dùng để theo dõi sự ổn định của từng mẫu.
+}
 
+\newcommand{\modelresults}{%
+\plot{models-3d.pdf}{0.83}{Phối cảnh 3D từ tọa độ Atomsk. Màu vàng là Cu. Chỉ hiện một phần nguyên tử Ni ở mặt ngoài để thấy lõi.}
+
+\plot{models.pdf}{0.73}{Tiết diện qua tâm của bốn mô hình ban đầu. Lõi Cu xuyên theo trục $y$.}
+}
+
+\newcommand{\tensionresults}{%
 \section{Đáp ứng cơ học}
 
 \plot{stress.pdf}{1}{Ứng suất kéo theo biến dạng kỹ thuật. Dấu tròn đánh dấu cực đại, dấu chéo là điểm chảy quy ước.}
@@ -55,8 +58,10 @@ $r$ & $E$ (GPa) & $R^2$ & $\sigma_{0.2}$ (GPa) & $\varepsilon_{0.2}$ & $\sigma_{
 Mô-đun Young giảm theo bán kính, từ $81{,}01$ GPa ($r=7$) đến $123{,}84$ GPa ($r=1$).
 
 Ứng suất cực đại giảm theo bán kính, từ $7{,}76$ GPa ($r=7$) đến $13{,}25$ GPa ($r=1$).
+}
 
-\section{Cấu trúc cục bộ và lệch mạng}
+\newcommand{\structureresults}{%
+\section{Sự biến thiên cấu trúc và lệch mạng}
 
 \plot{phases.pdf}{1}{Tỷ phần môi trường tinh thể cục bộ theo thời gian kéo, phân loại bằng OVITO PTM.}
 
@@ -83,7 +88,8 @@ Mô-đun Young giảm theo bán kính, từ $81{,}01$ GPa ($r=7$) đến $123{,}
 So sánh các mốc trên cùng trục biến dạng cho phép kiểm tra đường lệch và sự mất trật tự FCC xuất hiện trước, gần hay sau cực đại ứng suất. Độ phân giải của quỹ đạo là 0,2 điểm phần trăm biến dạng.
 
 \input{discussion.tex}
+}
 
-\chapter{Kết luận}
-
+\newcommand{\conclusionresults}{%
 Trong bốn mô hình lõi Cu, ứng suất kéo cực đại thay đổi $5{,}49$ GPa giữa mẫu $r=7$ và mẫu $r=1$. Tỷ phần Cu tăng từ $1{,}27$\% lên $59{,}86$\% khi tăng bán kính từ 1 lên 7 ô cơ sở. Các bản đồ PTM và kết quả DXA cho biết thời điểm và vị trí biến dạng cục bộ trong cùng quá trình mà các đường ứng suất--biến dạng mô tả.
+}

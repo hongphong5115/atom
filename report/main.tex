@@ -2,7 +2,22 @@
 \usepackage[margin=23mm]{geometry}
 \usepackage{fontspec}
 \setmainfont{Noto Serif}
-\usepackage{amsmath,graphicx,booktabs,float,xcolor,fvextra,hyperref}
+\usepackage{amsmath,graphicx,booktabs,float,xcolor,fvextra,titlesec,placeins,hyperref}
+\titleclass{\chapter}{straight}
+\titleformat{\chapter}{\LARGE\bfseries}{\chaptertitlename~\thechapter.}{0.65em}{}
+\titlespacing*{\chapter}{0pt}{18pt plus 4pt minus 2pt}{8pt}
+\titlespacing*{\section}{0pt}{13pt plus 3pt minus 2pt}{5pt}
+\raggedbottom
+\setcounter{topnumber}{3}
+\setcounter{bottomnumber}{2}
+\setcounter{totalnumber}{4}
+\renewcommand{\topfraction}{0.92}
+\renewcommand{\bottomfraction}{0.85}
+\renewcommand{\textfraction}{0.06}
+\renewcommand{\floatpagefraction}{0.76}
+\setlength{\floatsep}{10pt plus 2pt minus 2pt}
+\setlength{\textfloatsep}{12pt plus 3pt minus 3pt}
+\setlength{\intextsep}{10pt plus 2pt minus 2pt}
 \setmonofont{Noto Sans Mono}
 \fvset{fontsize=\footnotesize,breaklines=true,breakanywhere=true,numbers=left,numbersep=9pt}
 \renewcommand{\contentsname}{Mục lục}
@@ -18,9 +33,10 @@
 \setlength{\parskip}{5pt}
 \renewcommand{\figurename}{Hình}
 \renewcommand{\tablename}{Bảng}
-\newcommand{\plot}[3]{\begin{figure}[H]\centering
-\includegraphics[width=#2\linewidth]{#1}\caption{#3}\end{figure}}
+\newcommand{\plot}[3]{\begin{figure}[!htbp]\centering
+\includegraphics[width=#2\linewidth,height=.39\textheight,keepaspectratio]{#1}\caption{#3}\end{figure}}
 \input{ovito-panels.tex}
+\input{observations.tex}
 
 \begin{document}
 \input{cover.tex}
@@ -43,11 +59,19 @@ Khảo sát ảnh hưởng của bán kính lõi Cu đến đáp ứng kéo theo
 \]
 Các vị trí còn lại là Ni. Lõi xuyên suốt theo $y$ và tải kéo vuông góc với trục lõi. Cu và Ni dùng chung mạng ban đầu tại mặt phân cách, sau đó được thư giãn. Điều kiện biên tuần hoàn theo ba phương mô tả vật liệu khối. Atomsk tạo mạng ban đầu; Python gán hai loại nguyên tử; LAMMPS dùng thế EAM Cu–Ni của Onat và Durukanoğlu \cite{potential}.
 
-\chapter{Cân bằng và biến dạng kéo}\section{Cân bằng ở 300 K}
+\modelresults
+
+\FloatBarrier
+\chapter{Cân bằng ở 300 K}
 
 Tối thiểu hóa thế năng bằng CG. Khởi tạo vận tốc ở 300 K với hạt giống 12345. Tích phân NPT tại 300 K, điều áp độc lập ba phương về 0 bar, bước thời gian 1 fs, thời gian giảm chấn nhiệt và áp lần lượt 0,1 và 1 ps. Từ 30 ps trở đi, so sánh hai cửa sổ 5 ps liền kề. Tiêu chí dừng là nhiệt độ trung bình cửa sổ cuối nằm trong $300\pm5$ K, chênh lệch giữa hai cửa sổ không vượt 5 K, 1 meV/nguyên tử về thế năng và 0,1\% về mỗi chiều hộp. Nếu cần, tăng theo đoạn 10 ps tới 100 ps.
 
-\section{Kéo dọc trục $z$}
+\balanceresults
+\plot{lammps-equilibrium-box.pdf}{0.87}{Ba chiều hộp trong quá trình cân bằng.}
+\plot{lammps-equilibrium-pressure.pdf}{0.87}{Các thành phần áp suất trong quá trình cân bằng.}
+
+\FloatBarrier
+\chapter{Biến dạng kéo theo trục $z$}
 Dùng trạng thái cuối cân bằng làm mốc $L_{z,0}$. Giữ 300 K, điều áp độc lập theo $x,y$ về 0 bar và dùng \texttt{fix deform} với tốc độ biến dạng kỹ thuật $0{,}01\;\mathrm{ps}^{-1}$ ($10^{10}\;\mathrm{s}^{-1}$), có ánh xạ tọa độ theo hộp. Chạy 20 ps để đạt 20\%. Ghi nhiệt động mỗi 10 bước kéo và quỹ đạo mỗi 200 bước:
 \[
  \varepsilon_z=(L_z-L_{z,0})/L_{z,0},\qquad
@@ -55,10 +79,21 @@ Dùng trạng thái cuối cân bằng làm mốc $L_{z,0}$. Giữ 300 K, điề
 \]
 $P_{zz}$ là thành phần áp suất LAMMPS tại thể tích tức thời. Độ dốc Young là hệ số hồi quy tự do hệ số chặn tại $0\leq\varepsilon_z\leq0{,}005$. Điểm chảy quy ước là giao điểm nội suy đầu tiên với đường đàn hồi dịch 0,2\%, yêu cầu năm mẫu liên tiếp ở dưới đường dịch để hạn chế giao cắt thoáng qua. Độ bền kéo được báo cáo dưới dạng ứng suất lớn nhất đo được trong khoảng khảo sát.
 
+\tensionresults
+\plot{lammps-tension-box.pdf}{0.87}{Ba chiều hộp trong quá trình kéo.}
+\plot{lammps-tension-pressure.pdf}{0.87}{Các thành phần áp suất trong quá trình kéo.}
+\plot{lammps-tension-state.pdf}{0.87}{Nhiệt độ, tổng thế năng và biến dạng trong quá trình kéo.}
+
+\FloatBarrier
+\chapter{Cấu trúc cục bộ và lệch mạng}
 \section{Nhận dạng cấu trúc trong OVITO}
 Nhận dạng môi trường nguyên tử bằng PTM với ngưỡng RMSD 0,1. Nhóm Others gồm các nguyên tử ngoài ba nhóm FCC, BCC và HCP. Dùng DXA với mạng FCC tham chiếu để đo tổng chiều dài đường lệch $L$ và mật độ $\rho=L/V$ với $V$ là thể tích hộp tức thời. Ảnh mặt cắt lấy các nguyên tử trong dải dày 3,52 Å quanh trung tâm theo $y$, chiếu lên mặt $x$–$z$.
 
-\input{observations.tex}
+\structureresults
+
+\FloatBarrier
+\chapter{Kết luận}
+\conclusionresults
 
 \section{Giới hạn và khả năng tái lập}
 
@@ -66,28 +101,9 @@ Mỗi bán kính có một quỹ đạo với cùng hạt giống. Xếp hạng 
 
 Các tệp CSV, log LAMMPS, restart, quỹ đạo và mã phân tích được lưu cùng báo cáo. Bố cục tham khảo báo cáo Nhóm 8 \cite{sample}.
 
-\appendix
-\chapter{Đồ thị nhiệt động LAMMPS bổ sung}
+\FloatBarrier
+\input{code.tex}
 
-Các bảng đầy đủ theo từng mẫu nằm trong tệp \texttt{Bang-du-lieu-MSE3141.xlsx} và tệp CSV. Trục thời gian của từng giai đoạn tính từ lúc bắt đầu giai đoạn đó.
-
-\plot{lammps-equilibrium-box.pdf}{0.87}{Ba chiều hộp trong quá trình cân bằng.}
-\plot{lammps-equilibrium-pressure.pdf}{0.87}{Các thành phần áp suất trong quá trình cân bằng.}
-\plot{lammps-tension-box.pdf}{0.87}{Ba chiều hộp trong quá trình kéo.}
-\plot{lammps-tension-pressure.pdf}{0.87}{Các thành phần áp suất trong quá trình kéo.}
-\plot{lammps-tension-state.pdf}{0.87}{Nhiệt độ, tổng thế năng và biến dạng trong quá trình kéo.}
-
-\chapter{Ảnh chụp nguyên cửa sổ OVITO Basic}
-
-Bốn ảnh của mỗi mẫu lần lượt thể hiện mô hình ban đầu, khung gần điểm chảy, khung gần đỉnh ứng suất và khung tại 20\%. Ở mô hình ban đầu, vàng là Cu và xanh dương là phần nguyên tử Ni ở mặt ngoài được giữ lại trong hình để lộ lõi. Ba ảnh còn lại hiện toàn bộ nguyên tử theo màu PTM. Các tệp XYZ mở lại được bằng OVITO nằm trong \path{results/ovito-views/}.
-
-\fullviews{1}
-\fullviews{3}
-\fullviews{5}
-\fullviews{7}
-\input{appendix-code.tex}
-
-\cleardoublepage
 \phantomsection
 \addcontentsline{toc}{chapter}{Tài liệu tham khảo}
 \begin{thebibliography}{9}
