@@ -109,6 +109,18 @@ def generate():
                      "Các mốc được ghép với khung quỹ đạo gần nhất.}")
     lines.append("So sánh các mốc trên cùng trục biến dạng cho phép kiểm tra đường lệch và sự mất trật tự FCC "
                  "xuất hiện trước, gần hay sau cực đại ứng suất. Độ phân giải của quỹ đạo là 0,2 điểm phần trăm biến dạng.")
+    lines.append(r"\section{Kết luận}")
+    weakest = min(metrics, key=lambda c: c["peak_GPa"])
+    strongest = max(metrics, key=lambda c: c["peak_GPa"])
+    swing = strongest["peak_GPa"] - weakest["peak_GPa"]
+    lines.append(
+        f"Trong bốn mô hình lõi Cu, ứng suất kéo cực đại thay đổi "
+        f"{scalar(swing)} GPa giữa mẫu $r={weakest['radius']}$ và mẫu $r={strongest['radius']}$. "
+        f"Tỷ phần Cu tăng từ {pct(metrics[0]['copper']/16384)} lên {pct(metrics[-1]['copper']/16384)} "
+        "khi tăng bán kính từ 1 lên 7 ô cơ sở. "
+        "Các bản đồ PTM và kết quả DXA cho biết thời điểm và vị trí biến dạng cục bộ "
+        "trong cùng quá trình mà các đường ứng suất--biến dạng mô tả."
+    )
     (REPORT / "observations.tex").write_text("\n\n".join(lines) + "\n")
 
 
