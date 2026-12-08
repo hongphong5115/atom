@@ -8,7 +8,7 @@ import lammps
 import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
-POTENTIAL = Path(lammps.__file__).parent / "share/lammps/potentials/CuNi.eam.alloy"
+POTENTIAL = ROOT / "simulation/CuNi.eam.alloy"
 N_ATOMS = 16384
 LATTICE = 3.520
 THERMO_COLUMNS = "Step Time Temp PotEng Lx Ly Lz Pxx Pyy Pzz".split()

@@ -11,10 +11,9 @@ export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 QT_QPA_PLATFORM=offscreen
 # Tùy chọn tạo lại mạng nền khi chưa có simulation/nickel.lmp
 # atomsk --create fcc 3.520 Ni -duplicate 16 16 16 simulation/nickel.lmp
 printf '%s\n' 1 3 5 7 | xargs -P 4 -n 1 python simulation/run.py
-for r in 1 3 5 7; do python simulation/analyze.py "$r"; done
-python simulation/analyze.py summary
-python simulation/report.py
-(cd report && xelatex -halt-on-error main.tex && xelatex -halt-on-error main.tex)
+bash simulation/finish.sh
 ```
 
-`run.py` dùng LAMMPS 22 Jul 2025 Update 4 và thế `CuNi.eam.alloy` trong bản phân phối LAMMPS. Nếu thư mục mẫu đã có `complete.json`, chương trình dùng lại kết quả của mẫu đó. Đổi tên thư mục kết quả của mẫu trước khi thực hiện một lần chạy độc lập mới. OVITO 3.17.2 đọc được tệp quỹ đạo `.lammpstrj` và `.lammpstrj.gz`.
+`run.py` dùng LAMMPS 22 Jul 2025 Update 4 và bản sao thế `CuNi.eam.alloy` đi kèm trong `simulation/`. Nếu thư mục mẫu đã có `complete.json`, chương trình dùng lại kết quả của mẫu đó. Đổi tên thư mục kết quả của mẫu trước khi thực hiện một lần chạy độc lập mới. OVITO 3.17.2 đọc được tệp quỹ đạo `.lammpstrj` và `.lammpstrj.gz`.
+
+Quỹ đạo sau phân tích được nén gzip theo từng mẫu để lưu trực tiếp trên GitHub. Có thể mở tệp nén bằng OVITO.
