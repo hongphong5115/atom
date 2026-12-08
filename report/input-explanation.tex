@@ -1,0 +1,53 @@
+\subsection{Giải thích từng dòng của tệp đầu vào}
+
+Số dòng trong bảng khớp với mã nguồn ở trên. Chạy từ thư mục gốc của dự án. Tham số \texttt{-var case r1} chọn mẫu $r=1$; dùng \texttt{r3}, \texttt{r5} hoặc \texttt{r7} để chọn mẫu khác. Tham số \texttt{-var out} trỏ đến thư mục đầu ra đã tạo.
+
+{\small
+\begin{longtable}{@{}r >{\raggedright\arraybackslash}p{.245\textwidth} >{\raggedright\arraybackslash}p{.65\textwidth}@{}}
+\caption{Chức năng và tham số của từng dòng trong \texttt{in.cuni}.}\\
+\toprule
+Dòng & Lệnh & Giải thích \\
+\midrule
+\endfirsthead
+\toprule
+Dòng & Lệnh & Giải thích \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+1 & Chú thích tham số & Dòng bắt đầu bằng \texttt{\#} hướng dẫn chọn mẫu và thư mục đầu ra. LAMMPS bỏ qua dòng chú thích. \\
+2 & Chú thích thời lượng & Ghi rõ thời lượng $30\,\mathrm{ps}$ cân bằng và $20\,\mathrm{ps}$ kéo áp dụng trong báo cáo. \\
+3 & \texttt{units metal} & Chọn hệ đơn vị kim loại: độ dài Å, thời gian ps, năng lượng eV, nhiệt độ K và áp suất bar. \\
+4 & \texttt{dimension 3} & Khai báo hệ mô phỏng ba chiều. \\
+5 & \texttt{boundary p p p} & Đặt điều kiện biên tuần hoàn theo cả ba trục $x$, $y$, $z$. \\
+6 & \texttt{atom\_style atomic} & Dùng kiểu nguyên tử cho hệ kim loại, trong đó nguyên tử có mã, loại và tọa độ. \\
+7 & \texttt{read\_data} & Đọc hộp mô phỏng, loại, khối lượng và tọa độ nguyên tử từ \texttt{structure.lmp} của mẫu đã chọn. \\
+8 & \texttt{pair\_style eam/alloy} & Chọn thế EAM dạng hợp kim để mô tả tương tác trong hệ Cu/Ni. \\
+9 & \texttt{pair\_coeff} & Hai dấu \texttt{*} áp dụng hệ số cho tất cả các cặp loại nguyên tử. Tệp \texttt{CuNi.eam.alloy} chứa tham số thế; thứ tự \texttt{Ni Cu} ánh xạ loại 1 sang Ni và loại 2 sang Cu. \\
+10 & \texttt{timestep 0.001} & Đặt bước tích phân $0{,}001\,\mathrm{ps}=1\,\mathrm{fs}$. \\
+11 & \texttt{min\_style cg} & Chọn thuật toán gradient liên hợp để cực tiểu hóa thế năng trước khi chạy MD. \\
+12 & \texttt{minimize} & Các đối số lần lượt là dung sai tương đối của năng lượng $10^{-10}$, dung sai chuẩn lực $10^{-8}\,\mathrm{eV/\AA}$, tối đa 1\,000 vòng lặp và 10\,000 lần đánh giá năng lượng và lực. \\
+13 & \texttt{reset\_timestep 0} & Đưa chỉ số bước về 0 sau khi cực tiểu hóa để lấy mốc bắt đầu cân bằng. \\
+14 & \texttt{velocity all create} & Sinh vận tốc cho toàn hệ ở $300\,\mathrm{K}$ với hạt giống 12345. \texttt{mom yes} khử động lượng tịnh tiến tổng; \texttt{rot no} giữ nguyên thành phần mô-men động lượng quay khi khởi tạo vận tốc. \\
+15 & \texttt{fix balance all npt} & Tích phân NPT cho toàn hệ. Nhiệt độ mục tiêu giữ ở $300\,\mathrm{K}$, với thời gian giảm chấn nhiệt $0{,}1\,\mathrm{ps}$. \texttt{aniso 0 0 1} điều áp độc lập ba trục về 0 bar, với thời gian giảm chấn áp suất $1\,\mathrm{ps}$. \\
+16 & \texttt{thermo 100} & In số liệu nhiệt động mỗi 100 bước, tương ứng $0{,}1\,\mathrm{ps}$ trong giai đoạn cân bằng. \\
+17 & \texttt{thermo\_style custom} & Chọn các cột bước, thời gian, nhiệt độ, tổng thế năng, ba kích thước hộp và ba thành phần áp suất pháp tuyến. \\
+18 & \texttt{thermo\_modify} & \texttt{flush yes} đẩy dữ liệu nhiệt động ra tệp log ngay sau mỗi lần in. \verb|%.12g| cho tối đa 12 chữ số có nghĩa ở các cột số thực. \\
+19 & \texttt{run 30000} & Chạy 30\,000 bước cân bằng, tương ứng $30\,\mathrm{ps}$. \\
+20 & \texttt{write\_restart} & Lưu trạng thái cuối cân bằng dưới dạng tệp nhị phân \texttt{equilibrated.restart}. \\
+21 & \texttt{unfix balance} & Gỡ bộ tích phân NPT ba trục để chuẩn bị áp dụng cấu hình kéo. \\
+22 & \texttt{reset\_timestep 0} & Đưa chỉ số bước về 0 lần nữa để đánh số riêng giai đoạn kéo. \\
+23 & \texttt{log} & Chuyển đầu ra log sang \texttt{tension.log} trong thư mục đã chỉ định. \\
+24 & \texttt{variable L0 equal} & Biểu thức thế tức thời \verb|$(lz:%.15g)| lấy giá trị chiều dài $z$ tại thời điểm khai báo, với tối đa 15 chữ số có nghĩa, và dùng làm mốc cố định $L_{z,0}$. \\
+25 & \texttt{variable strain equal} & Tính biến dạng kỹ thuật $\varepsilon_z=(L_z-L_{z,0})/L_{z,0}$ từ chiều dài hộp hiện tại. \\
+26 & \texttt{variable szz equal} & Đổi $P_{zz}$ từ bar sang GPa bằng cách chia cho $10^4$. Đổi dấu để ứng suất kéo được biểu diễn bằng giá trị dương. \\
+27 & \texttt{fix relax all npt} & Giữ nhiệt độ mục tiêu $300\,\mathrm{K}$ và điều áp ngang về 0 bar. \texttt{couple none} cho phép $x$ và $y$ thay đổi độc lập. Chiều $z$ được điều khiển ở dòng 28. \\
+28 & \texttt{fix stretch all deform} & Cập nhật chiều $z$ mỗi bước với tốc độ biến dạng kỹ thuật $0{,}01\,\mathrm{ps}^{-1}=10^{10}\,\mathrm{s}^{-1}$. \texttt{units box} dùng hệ tọa độ hộp; \texttt{remap x} ánh xạ vị trí nguyên tử theo biến dạng của hộp. Ký hiệu \texttt{x} ở đây chỉ tọa độ nguyên tử. \\
+29 & \texttt{dump frames all custom} & Ghi quỹ đạo mỗi 200 bước, tương ứng $0{,}2\,\mathrm{ps}$, gồm mã, loại và tọa độ $x,y,z$ của từng nguyên tử để mở trong OVITO. \\
+30 & \texttt{dump\_modify frames} & Sắp xếp nguyên tử theo mã và ghi các trường số thực với tối đa 10 chữ số có nghĩa. \\
+31 & \texttt{thermo 10} & In nhiệt động và ứng suất mỗi 10 bước, tương ứng $0{,}01\,\mathrm{ps}$. \\
+32 & \texttt{thermo\_style custom} & Ghi các cột nhiệt động như ở giai đoạn cân bằng, đồng thời thêm \texttt{v\_strain} và \texttt{v\_szz} để dựng đường ứng suất–biến dạng. \\
+33 & \texttt{thermo\_modify} & Đặt lại chế độ ghi ngay và định dạng \verb|%.12g| sau khi đổi danh sách cột bằng \texttt{thermo\_style}. \\
+34 & \texttt{run 20000} & Chạy 20\,000 bước kéo trong $20\,\mathrm{ps}$. Nhân thời lượng này với tốc độ $0{,}01\,\mathrm{ps}^{-1}$ thu được biến dạng cuối $0{,}20$. \\
+\end{longtable}
+}

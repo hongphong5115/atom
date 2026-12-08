@@ -2,7 +2,7 @@
 \usepackage[margin=23mm]{geometry}
 \usepackage{fontspec}
 \setmainfont{Noto Serif}
-\usepackage{amsmath,graphicx,booktabs,float,xcolor,fvextra,titlesec,placeins,hyperref}
+\usepackage{amsmath,graphicx,booktabs,longtable,array,float,xcolor,fvextra,titlesec,placeins,hyperref}
 \titleclass{\chapter}{straight}
 \titleformat{\chapter}{\LARGE\bfseries}{\chaptertitlename~\thechapter.}{0.65em}{}
 \titlespacing*{\chapter}{0pt}{18pt plus 4pt minus 2pt}{8pt}
@@ -49,7 +49,16 @@
 
 \chapter{Đề bài và phạm vi}
 
-Dựng bốn mô hình composite Cu/Ni kích thước $16\times16\times16$ ô cơ sở. Lõi Cu hình trụ đi xuyên theo $y$ với bán kính $r=1,3,5,7$ ô cơ sở. Cân bằng tại 300 K và vẽ tổng thế năng, nhiệt độ theo thời gian. Kéo theo $z$ đến 20\% ở $10^{10}\,\mathrm{s}^{-1}$. So sánh đường ứng suất--biến dạng, xác định mô-đun đàn hồi, ứng suất chảy và độ bền kéo. Phân loại FCC, BCC, HCP và Others theo thời gian, minh họa các trạng thái đặc trưng và theo dõi đường lệch theo biến dạng.
+Dùng phương pháp động lực học phân tử (MD) để khảo sát ảnh hưởng của bán kính lõi Cu đến đáp ứng kéo của composite Cu/Ni. Mô hình là khối Ni kích thước $16\times16\times16$ ô cơ sở, chứa lõi Cu hình trụ có tâm nằm giữa tiết diện $x$–$z$ và xuyên qua khối theo phương $y$. Xét bốn bán kính $r=1,3,5,7$ ô cơ sở.
+
+\begin{enumerate}
+  \setlength{\itemsep}{2pt}
+  \item \textbf{Xây dựng mô hình.} Tạo và minh họa bốn cấu hình, phân biệt nguyên tử Cu và Ni, xác định số nguyên tử và tỷ phần Cu của từng mẫu.
+  \item \textbf{Cân bằng nhiệt.} Cân bằng mỗi mẫu ở $300\,\mathrm{K}$. Vẽ tổng thế năng và nhiệt độ theo thời gian để kiểm tra trạng thái ổn định.
+  \item \textbf{Kéo một trục.} Kéo mỗi mẫu theo phương $z$ đến biến dạng kỹ thuật $20\%$ với tốc độ $10^{10}\,\mathrm{s}^{-1}$. Vẽ chung bốn đường ứng suất–biến dạng và đánh giá ảnh hưởng của bán kính lõi.
+  \item \textbf{Xác định cơ tính.} Dùng đường hồi quy đoạn đàn hồi để tính mô-đun Young, dùng đường lệch $0{,}2\%$ để xác định ứng suất chảy quy ước và lấy đỉnh của đường cong để xác định độ bền kéo trong khoảng khảo sát.
+  \item \textbf{Phân tích cấu trúc.} Theo dõi tỷ phần FCC, BCC, HCP và Others theo thời gian; minh họa cấu trúc tại các mốc biến dạng đặc trưng. Theo dõi sự xuất hiện, tổng chiều dài và mật độ đường lệch; đối chiếu các thay đổi này với đường ứng suất–biến dạng.
+\end{enumerate}
 
 \chapter{Xây dựng mô hình}
 Khảo sát ảnh hưởng của bán kính lõi Cu đến đáp ứng kéo theo trục $z$ của composite Cu/Ni ở 300 K. Mô hình ban đầu là khối mạng FCC $16^3$ ô cơ sở, gồm 16\,384 nguyên tử, với $a_0=3{,}520$ Å và kích thước hộp 56,320 Å. Tại mỗi vị trí mạng $(x,y,z)$, gán loại Cu nếu
