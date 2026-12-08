@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "If you use this simulation workflow or its results, please cite this repository."
+title: "Mô phỏng kéo composite Cu/Ni bằng động lực học phân tử"
+type: software
+authors:
+  - given-names: "Hồng Phong"
+    family-names: "Lê"
+    affiliation: "Đại học Bách khoa Hà Nội"
+version: "1.0.0"
+date-released: 2026-12-08
+repository-code: "https://github.com/hongphong5115/atom"
+url: "https://github.com/hongphong5115/atom/releases/tag/v1.0.0"
+keywords:
+  - molecular dynamics
+  - materials science
+  - Cu/Ni composite
+  - LAMMPS
+  - OVITO
