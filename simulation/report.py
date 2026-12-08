@@ -78,6 +78,7 @@ def generate():
     lines.extend([
         r"\subsection{Cấu trúc cục bộ và lệch mạng}",
         r"\plot{phases.pdf}{1}{Tỷ phần môi trường tinh thể cục bộ theo thời gian kéo, phân loại bằng OVITO PTM.}",
+        r"\plot{dxa-networks.pdf}{0.88}{Hình chiếu theo trục $y$ của đường lệch ở khung có mật độ DXA lớn nhất. Màu phân biệt các đường.}",
         r"\plot{dislocations.pdf}{0.94}{Tổng chiều dài và mật độ đường lệch nhận dạng bằng OVITO DXA.}",
     ])
     for c in metrics:

@@ -86,6 +86,16 @@ def analyze_case(radius):
     write_csv(work / "microstructure.csv",
               "step time_ps strain FCC_count BCC_count HCP_count Others_count FCC BCC HCP Others length_A density_m2".split(),
               rows)
+    peak_dxa_frame = int(np.argmax(np.array(rows)[:, -1]))
+    defect_state = dxa.compute(peak_dxa_frame)
+    center = np.asarray(defect_state.cell)[:, 3] + np.asarray(defect_state.cell)[:, :3].diagonal() / 2
+    lines = []
+    for line_index, line in enumerate(defect_state.dislocations.lines):
+        points = np.asarray(line.points) - center
+        for point_index, (x, y, z) in enumerate(points):
+            lines.append((line_index, point_index, x, y, z))
+    write_csv(work / "dxa-peak-lines.csv", ["line", "point", "x_A", "y_A", "z_A"], lines)
+    metrics["max_density_frame_strain"] = rows[peak_dxa_frame][2]
     states = [("Sau cân bằng", 0.), ("Cực đại", metrics["peak_strain"]), ("Cuối phép kéo", 0.2)]
     if metrics["yield_strain"] is not None:
         states.insert(1, ("Gần điểm chảy", metrics["yield_strain"]))
@@ -135,8 +145,29 @@ def plot_models():
     plt.close(fig)
 
 
+def plot_dislocation_images():
+    figure, axes = plt.subplots(2, 2, figsize=(8.2, 7.5), layout="constrained")
+    for radius, ax in zip(RADII, axes.flat):
+        work = RESULTS / f"r{radius}"
+        result = json.loads((work / "mechanics.json").read_text())
+        line_path = work / "dxa-peak-lines.csv"
+        data = np.atleast_1d(load_csv(line_path)) if len(line_path.read_text().splitlines()) > 1 else []
+        if len(data):
+            for line in np.unique(data["line"]):
+                points = data[data["line"] == line]
+                ax.plot(points["x_A"], points["z_A"], linewidth=0.8, alpha=0.8)
+        else:
+            ax.text(0.5, 0.5, "DXA không phát hiện đường lệch", ha="center", transform=ax.transAxes)
+        ax.set(title=f"r = {radius} · ε = {100*result['max_density_frame_strain']:.1f}%",
+               xlabel="x (Å)", ylabel="z (Å)", aspect="equal", xlim=(-38, 38), ylim=(-38, 38))
+        ax.grid(alpha=0.2)
+    figure.savefig(FIGURES / "dxa-networks.pdf")
+    plt.close(figure)
+
+
 def plot_summary():
     plot_models()
+    plot_dislocation_images()
     eq_fig, eq_axes = plt.subplots(2, 1, figsize=(8.5, 6.5), sharex=True, layout="constrained")
     stress_fig, stress_ax = plt.subplots(figsize=(8.5, 4.7), layout="constrained")
     phase_fig, phase_axes = plt.subplots(2, 2, figsize=(8.5, 6), sharex=True, sharey=True, layout="constrained")
