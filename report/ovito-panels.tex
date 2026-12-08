@@ -1,5 +1,11 @@
-\newcommand{\colorlabel}[2]{\textcolor[HTML]{#1}{\rule{1.2ex}{1.2ex}}\,#2}
-\newcommand{\phaselegend}{\colorlabel{3574A5}{FCC}\quad
+\newcommand{\colorlabel}[2]{%
+  \begingroup
+  \definecolor{legendfill}{HTML}{#1}%
+  \setlength{\fboxsep}{0pt}%
+  \setlength{\fboxrule}{.3pt}%
+  \fcolorbox{black!45}{legendfill}{\rule{0pt}{1.2ex}\rule{1.2ex}{0pt}}%
+  \endgroup\,#2}
+\newcommand{\phaselegend}{\colorlabel{D9DDE0}{FCC}\quad
 \colorlabel{C45F1A}{BCC}\quad\colorlabel{459053}{HCP}\quad\colorlabel{72748A}{Others}}
 \newcommand{\panel}[3]{%
   \begin{minipage}[t]{0.321\linewidth}\centering

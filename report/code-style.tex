@@ -1,0 +1,45 @@
+\usepackage{minted}
+\usepackage{listings}
+\usepackage{tcolorbox}
+\tcbuselibrary{breakable,listings,minted,skins}
+\definecolor{editorbg}{HTML}{0D1117}
+\definecolor{editorbar}{HTML}{161B22}
+\definecolor{editorborder}{HTML}{30363D}
+\definecolor{editorfg}{HTML}{E6EDF3}
+\definecolor{editorgutter}{HTML}{9AA5B1}
+\definecolor{editorkeyword}{HTML}{FF7B72}
+\definecolor{editoroption}{HTML}{79C0FF}
+\definecolor{editorstring}{HTML}{A5D6FF}
+\AtBeginDocument{\renewcommand{\theFancyVerbLine}{\textcolor{editorgutter}{\scriptsize\arabic{FancyVerbLine}}}}
+\tcbset{editor/.style={
+  enhanced,breakable,listing only,
+  title={\texttt{#1}},title after break={\texttt{#1} (tiếp theo)},
+  fonttitle=\small,coltitle=editorfg,colbacktitle=editorbar,
+  colback=editorbg,coltext=editorfg,colframe=editorborder,
+  boxrule=.55pt,arc=2mm,left=8mm,right=2mm,top=2pt,bottom=2pt,
+  before skip=7pt,after skip=7pt
+}}
+\newtcbinputlisting{\editorcode}[3]{
+  editor={#1},listing engine=minted,minted language=#2,minted style=github-dark,
+  minted options={fontsize=\footnotesize,linenos,numbersep=7pt,breaklines,breakanywhere,tabsize=4},
+  listing file={#3}
+}
+\lstdefinelanguage{LAMMPS}{
+  sensitive=true,alsoletter={\_},
+  morecomment=[l]{\#},morestring=[b]",
+  morekeywords={units,dimension,boundary,atom_style,read_data,pair_style,pair_coeff,timestep,min_style,minimize,%
+    reset_timestep,velocity,fix,thermo,thermo_style,thermo_modify,run,write_restart,unfix,log,variable,dump,dump_modify},
+  morekeywords=[2]{metal,atomic,Ni,Cu,cg,all,create,mom,rot,yes,no,npt,temp,aniso,custom,step,time,pe,lx,ly,lz,pzz,%
+    flush,format,float,equal,couple,none,deform,erate,box,remap,id,type,sort}
+}
+\lstdefinestyle{lammps-editor}{
+  language=LAMMPS,basicstyle=\ttfamily\footnotesize\color{editorfg},
+  keywordstyle=\color{editorkeyword}\bfseries,keywordstyle=[2]\color{editoroption},
+  commentstyle=\color{editorgutter},stringstyle=\color{editorstring},
+  numbers=left,numberstyle=\scriptsize\color{editorgutter},numbersep=7pt,
+  columns=fullflexible,keepspaces=true,showstringspaces=false,breaklines=true,upquote=true
+}
+\newtcbinputlisting{\lammpscode}[2]{
+  editor={#1},listing engine=listings,
+  listing options={style=lammps-editor},listing file={#2}
+}

@@ -3,11 +3,11 @@
 Tệp \texttt{in.cuni} chạy 30 ps cân bằng và 20 ps kéo như bốn phép chạy trong báo cáo. Tệp \texttt{run.py} kiểm tra và kéo dài cân bằng khi cần. Tệp \texttt{analyze.py} tính cơ tính, PTM, DXA và tạo hình. Các tệp dữ liệu và mã hỗ trợ có trong thư mục \texttt{simulation/} và \texttt{results/} trên GitHub.
 
 \section{Tệp đầu vào LAMMPS}
-\VerbatimInput{../simulation/in.cuni}
+\lammpscode{in.cuni}{../simulation/in.cuni}
 \input{input-explanation.tex}
 
 \section{Dựng mẫu, cân bằng và kéo tự động}
-\VerbatimInput{../simulation/run.py}
+\editorcode{run.py}{python}{../simulation/run.py}
 
 \section{Tính cơ tính, PTM, DXA và tạo hình}
-\VerbatimInput{../simulation/analyze.py}
+\editorcode{analyze.py}{python}{../simulation/analyze.py}

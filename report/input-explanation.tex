@@ -26,7 +26,7 @@ Dòng & Lệnh & Giải thích \\
 9 & \texttt{pair\_coeff} & Hai dấu \texttt{*} áp dụng hệ số cho tất cả các cặp loại nguyên tử. Tệp \texttt{CuNi.eam.alloy} chứa tham số thế; thứ tự \texttt{Ni Cu} ánh xạ loại 1 sang Ni và loại 2 sang Cu. \\
 10 & \texttt{timestep 0.001} & Đặt bước tích phân $0{,}001\,\mathrm{ps}=1\,\mathrm{fs}$. \\
 11 & \texttt{min\_style cg} & Chọn thuật toán gradient liên hợp để cực tiểu hóa thế năng trước khi chạy MD. \\
-12 & \texttt{minimize} & Các đối số lần lượt là dung sai tương đối của năng lượng $10^{-10}$, dung sai chuẩn lực $10^{-8}\,\mathrm{eV/\AA}$, tối đa 1\,000 vòng lặp và 10\,000 lần đánh giá năng lượng và lực. \\
+12 & \texttt{minimize} & Các đối số lần lượt là dung sai tương đối của năng lượng $10^{-10}$, dung sai chuẩn lực $10^{-8}\,\mathrm{eV}/\text{Å}$, tối đa 1\,000 vòng lặp và 10\,000 lần đánh giá năng lượng và lực. \\
 13 & \texttt{reset\_timestep 0} & Đưa chỉ số bước về 0 sau khi cực tiểu hóa để lấy mốc bắt đầu cân bằng. \\
 14 & \texttt{velocity all create} & Sinh vận tốc cho toàn hệ ở $300\,\mathrm{K}$ với hạt giống 12345. \texttt{mom yes} khử động lượng tịnh tiến tổng; \texttt{rot no} giữ nguyên thành phần mô-men động lượng quay khi khởi tạo vận tốc. \\
 15 & \texttt{fix balance all npt} & Tích phân NPT cho toàn hệ. Nhiệt độ mục tiêu giữ ở $300\,\mathrm{K}$, với thời gian giảm chấn nhiệt $0{,}1\,\mathrm{ps}$. \texttt{aniso 0 0 1} điều áp độc lập ba trục về 0 bar, với thời gian giảm chấn áp suất $1\,\mathrm{ps}$. \\

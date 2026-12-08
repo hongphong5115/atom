@@ -20,7 +20,7 @@ def material(name, rgb):
 
 
 def linear(value):
-    unit = int(value, 16) / 255
+    unit = float(value)
     return unit / 12.92 if unit <= 0.04045 else ((unit + 0.055) / 1.055) ** 2.4
 
 
@@ -82,13 +82,14 @@ def draw(path, destination):
         origin = Vector([float(v) for v in re.search(r'Origin="([^"]+)"', header)[1].split()])
         center = origin + sum(lattice, Vector()) / 2
         species = {}
+        palette = {}
         for row in stream:
-            name, x, y, z, *_ = row.split()
+            name, x, y, z, red, green, blue = row.split()
+            palette.setdefault(name, (red, green, blue))
             species.setdefault(name, []).append(Vector((float(x), float(y), float(z))) - center)
         assert sum(map(len, species.values())) == count
-    colors = dict(FCC="3574a5", BCC="c45f1a", HCP="459053", Others="72748a", Ni="3574a5", Cu="e4a11b")
     for name, points in species.items():
-        hue = tuple(linear(colors[name][i:i+2]) for i in (0, 2, 4))
+        hue = tuple(linear(component) for component in palette[name])
         spheres(name, points, hue, 0.93)
     box_edges(lattice)
 
@@ -139,7 +140,9 @@ if __name__ == "__main__":
     parser.add_argument("source", type=Path)
     parser.add_argument("destination", type=Path)
     parser.add_argument("--match", default="r*.xyz")
+    parser.add_argument("--phases-only", action="store_true", help="Skip the Cu/Ni composition views.")
     args = parser.parse_args(sys.argv[sys.argv.index("--") + 1:])
     args.destination.mkdir(parents=True, exist_ok=True)
     for snapshot in sorted(args.source.glob(args.match)):
-        draw(snapshot, args.destination / (snapshot.stem + ".png"))
+        if not (args.phases_only and snapshot.stem.endswith("-model")):
+            draw(snapshot, args.destination / (snapshot.stem + ".png"))

@@ -7,7 +7,7 @@ import numpy as np
 from ovito.io import import_file
 from ovito.modifiers import PolyhedralTemplateMatchingModifier
 
-from analyze import COLORS, RADII, phase_types
+from analyze import PHASE_COLORS, RADII, phase_types
 from run import LATTICE, ROOT
 
 
@@ -50,7 +50,7 @@ def prepare(output):
             cell = np.asarray(frame.cell)
             labels = phase_types(frame)
             xyz(output / f"r{radius}-{names[mark['title']]}.xyz", np.asarray(frame.particles.positions),
-                np.array(["FCC", "BCC", "HCP", "Others"])[labels], np.array([color(v) for v in COLORS])[labels],
+                np.array(["FCC", "BCC", "HCP", "Others"])[labels], np.array([color(v) for v in PHASE_COLORS])[labels],
                 cell[:, :3], cell[:, 3])
 
 

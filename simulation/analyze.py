@@ -19,6 +19,7 @@ RESULTS = ROOT / "results"
 FIGURES = ROOT / "report/figures"
 PHASES = ("FCC", "BCC", "HCP", "Others")
 COLORS = ("#3574a5", "#c45f1a", "#459053", "#72748a")
+PHASE_COLORS = ("#d9dde0", *COLORS[1:])
 
 
 def load_csv(path):
@@ -100,29 +101,39 @@ def analyze_case(radius):
     states = [("Sau cân bằng", 0.), ("Cực đại", metrics["peak_strain"]), ("Cuối phép kéo", 0.2)]
     if metrics["yield_strain"] is not None:
         states.insert(1, ("Gần điểm chảy", metrics["yield_strain"]))
+    snapshots = []
+    frame_strains = np.array(rows)[:, 2]
+    for title, value in states:
+        frame = int(np.argmin(np.abs(frame_strains - value)))
+        snapshots.append(dict(title=title, step=rows[frame][0], strain=rows[frame][2]))
+    plot_structure(radius, ptm, snapshots)
+    (work / "mechanics.json").write_text(json.dumps({**meta, **metrics, "snapshots": snapshots}, ensure_ascii=False, indent=2))
+
+
+def plot_structure(radius, ptm, snapshots):
     figure, axes = plt.subplots(2, 2, figsize=(8.2, 7.6), layout="constrained")
-    legend = [plt.Line2D([], [], marker="o", color=color, linestyle="none", label=name)
-              for color, name in zip(COLORS, PHASES)]
+    legend = [plt.Line2D([], [], marker="o", color=color, markeredgecolor="#92999f" if name == "FCC" else color,
+                         linestyle="none", label=name)
+              for color, name in zip(PHASE_COLORS, PHASES)]
     for ax in axes.flat:
         ax.set_visible(False)
-    snapshots = []
-    for ax, (title, value) in zip(axes.flat, states):
-        frame = int(np.argmin(np.abs(np.array(rows)[:, 2] - value)))
-        structure = ptm.compute(frame)
+    for ax, state in zip(axes.flat, snapshots):
+        structure = ptm.compute(state["step"] // 200)
         positions = np.asarray(structure.particles.positions)
         cell = np.asarray(structure.cell)
         centered = positions - (cell[:, 3] + cell[:, :3].diagonal() / 2)
         slab = abs(centered[:, 1]) <= 1.76
         labels = phase_types(structure)
         ax.set_visible(True)
-        ax.scatter(centered[slab, 0], centered[slab, 2], c=np.asarray(COLORS)[labels[slab]], s=6, linewidths=0)
+        for index, color in enumerate(PHASE_COLORS):
+            selected = slab & (labels == index)
+            ax.scatter(centered[selected, 0], centered[selected, 2], c=color, s=6,
+                       linewidths=.25 if index == 0 else 0, edgecolors="#92999f" if index == 0 else "none")
         ax.set(xlim=(-35, 35), ylim=(-35, 35), xlabel="x (Å)", ylabel="z (Å)",
-               title=f"{title} · ε = {100*rows[frame][2]:.1f}%", aspect="equal")
-        snapshots.append(dict(title=title, step=rows[frame][0], strain=rows[frame][2]))
+               title=f"{state['title']} · ε = {100*state['strain']:.1f}%", aspect="equal")
     figure.legend(handles=legend, loc="outside lower center", ncols=4)
     figure.savefig(FIGURES / f"structure-r{radius}.png", dpi=170)
     plt.close(figure)
-    (work / "mechanics.json").write_text(json.dumps({**meta, **metrics, "snapshots": snapshots}, ensure_ascii=False, indent=2))
 
 
 def plot_models():
@@ -262,7 +273,7 @@ def plot_summary():
         for marker, suffix in (("o", "peak"), ("x", "yield")):
             if result[f"{suffix}_strain"] is not None:
                 stress_ax.scatter(result[f"{suffix}_strain"], result[f"{suffix}_GPa"], color=color, marker=marker, s=30)
-        for name, phase_color in zip(PHASES, COLORS):
+        for name, phase_color in zip(PHASES, ("#92999f", *PHASE_COLORS[1:])):
             ax.plot(phases["time_ps"], phases[name], color=phase_color, label=name)
         ax.set_title(label)
         ax.yaxis.set_major_formatter(PercentFormatter(xmax=1))
