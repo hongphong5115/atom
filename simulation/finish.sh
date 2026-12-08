@@ -17,6 +17,7 @@ for radius in 1 3 5 7; do
   test "$(stat -c '%s' "$work/tension.lammpstrj.gz")" -lt 100000000
 done
 python simulation/analyze.py summary
+python simulation/export.py
 python simulation/report.py
 (
   cd report
