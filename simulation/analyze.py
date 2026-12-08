@@ -114,7 +114,29 @@ def analyze_case(radius):
     (work / "mechanics.json").write_text(json.dumps({**meta, **metrics, "snapshots": snapshots}, ensure_ascii=False, indent=2))
 
 
+def plot_models():
+    fig, axes = plt.subplots(2, 2, figsize=(7, 6), sharex=True, sharey=True, layout="constrained")
+    for radius, ax in zip(RADII, axes.flat):
+        path = RESULTS / f"r{radius}/structure.lmp"
+        rows = path.read_text().split("Atoms # atomic", 1)[1]
+        atoms = np.loadtxt(rows.splitlines())
+        center = 56.32 / 2
+        slab = abs(atoms[:, 3] - center) < 1.76
+        for kind, label, color in ((1, "Ni", "#3574a5"), (2, "Cu", "#e4a11b")):
+            selected = slab & (atoms[:, 1] == kind)
+            ax.scatter(atoms[selected, 2] - center, atoms[selected, 4] - center,
+                       color=color, label=label, s=8, linewidths=0)
+        ax.set_title(f"r = {radius}")
+        ax.set_aspect("equal")
+    fig.supxlabel("x (Å)")
+    fig.supylabel("z (Å)")
+    fig.legend(*axes.flat[0].get_legend_handles_labels(), loc="outside upper center", ncols=2)
+    fig.savefig(FIGURES / "models.pdf")
+    plt.close(fig)
+
+
 def plot_summary():
+    plot_models()
     eq_fig, eq_axes = plt.subplots(2, 1, figsize=(8.5, 6.5), sharex=True, layout="constrained")
     stress_fig, stress_ax = plt.subplots(figsize=(8.5, 4.7), layout="constrained")
     phase_fig, phase_axes = plt.subplots(2, 2, figsize=(8.5, 6), sharex=True, sharey=True, layout="constrained")

@@ -40,6 +40,7 @@ def generate():
                                  scalar(case["average_T_K"]) + stable]) + r"\\")
     lines.extend([
         r"\bottomrule\end{tabular}\end{table}",
+        r"\plot{models.pdf}{0.73}{Tiết diện qua tâm của bốn mô hình ban đầu. Lõi Cu xuyên theo trục $y$.}",
         r"\plot{equilibrium.pdf}{0.92}{Tổng thế năng và nhiệt độ trong quá trình cân bằng. Đường chấm là mức 300 K.}",
     ])
     unstable = [str(c["radius"]) for c in metrics if not c["stable"]]
@@ -85,13 +86,24 @@ def generate():
         index = int(np.argmin(abs(micro["strain"] - c["peak_strain"])))
         fcc = [pct(micro["FCC"][i], 1) for i in (0, index, -1)]
         non_zero = np.flatnonzero(micro["length_A"] > 0)
-        onset = (f"DXA nhận dạng đường lệch lần đầu ở {pct(micro['strain'][non_zero[0]], 1)}."
-                 if len(non_zero) else "DXA không nhận dạng được đường lệch trên các khung đã lưu.")
+        if len(non_zero):
+            first = int(non_zero[0])
+            if abs(first - index) <= 1:
+                timing = "gần"
+            else:
+                timing = "trước" if first < index else "sau"
+            onset = (f"DXA nhận dạng đường lệch lần đầu ở {pct(micro['strain'][first], 1)}, "
+                     f"{timing} cực đại ứng suất. ")
+        else:
+            onset = "DXA không nhận dạng được đường lệch trên các khung đã lưu. "
         cu = c["copper"]
         hcp_max = pct(micro["HCP"].max(), 1)
+        bcc_max = pct(micro["BCC"].max(), 1)
+        density = scalar(micro["density_m2"].max() / 1e16)
         lines.append(f"\\textbf{{$r={r}$ ({cu} nguyên tử Cu).}} "
                      f"Tỷ phần FCC sau cân bằng là {fcc[0]}, tại khung gần cực đại ứng suất là {fcc[1]}, "
-                     f"và tại 20\\% là {fcc[2]}. Tỷ phần HCP lớn nhất là {hcp_max}. {onset}")
+                     f"và tại 20\\% là {fcc[2]}. Tỷ phần HCP và BCC lớn nhất lần lượt là {hcp_max} và {bcc_max}. "
+                     f"{onset}Mật độ đường lệch cực đại là {density} $\\times 10^{{16}}$ m$^{{-2}}$.")
         lines.append(f"\\plot{{structure-r{r}.png}}{{0.74}}{{Bản đồ PTM trên mặt cắt giữa theo $y$ của mẫu $r={r}$. "
                      "Các mốc được ghép với khung quỹ đạo gần nhất.}")
     lines.append("So sánh các mốc trên cùng trục biến dạng cho phép kiểm tra đường lệch và sự mất trật tự FCC "
