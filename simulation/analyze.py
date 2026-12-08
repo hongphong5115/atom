@@ -1,0 +1,177 @@
+"""Extract mechanical properties and OVITO PTM/DXA results."""
+import argparse
+import json
+from pathlib import Path
+
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+from matplotlib.ticker import PercentFormatter
+import numpy as np
+from ovito.io import import_file
+from ovito.modifiers import DislocationAnalysisModifier, PolyhedralTemplateMatchingModifier
+
+from run import N_ATOMS, ROOT, write_csv
+
+RADII = (1, 3, 5, 7)
+RESULTS = ROOT / "results"
+FIGURES = ROOT / "report/figures"
+PHASES = ("FCC", "BCC", "HCP", "Others")
+COLORS = ("#3574a5", "#c45f1a", "#459053", "#72748a")
+
+
+def load_csv(path):
+    return np.genfromtxt(path, delimiter=",", names=True)
+
+
+def mechanical(data):
+    strain, stress = data["strain"], data["stress_GPa"]
+    elastic = strain <= 0.005 + 1e-10
+    slope, intercept = np.polyfit(strain[elastic], stress[elastic], 1)
+    fitted = slope * strain[elastic] + intercept
+    r2 = 1 - np.sum((stress[elastic]-fitted)**2) / np.sum((stress[elastic]-stress[elastic].mean())**2)
+    offset = stress - (slope * (strain - 0.002) + intercept)
+    # Require five consecutive samples below the offset line to reject short thermal excursions.
+    yield_strain = yield_stress = None
+    for k in range(1, len(strain) - 4):
+        if strain[k] >= 0.002 and offset[k-1] >= 0 and offset[k] < 0 and np.all(offset[k:k+5] < 0):
+            fraction = offset[k-1] / (offset[k-1] - offset[k])
+            yield_strain = float(strain[k-1] + fraction * (strain[k] - strain[k-1]))
+            yield_stress = float(stress[k-1] + fraction * (stress[k] - stress[k-1]))
+            break
+    peak = int(np.argmax(stress))
+    return dict(E_GPa=float(slope), intercept_GPa=float(intercept), fit_r2=float(r2),
+                yield_strain=yield_strain, yield_GPa=yield_stress, peak_GPa=float(stress[peak]),
+                peak_strain=float(strain[peak]), peak_at_end=bool(peak == len(strain)-1))
+
+
+def phase_types(data):
+    structure = np.asarray(data.particles["Structure Type"])
+    types = PolyhedralTemplateMatchingModifier.Type
+    labels = np.full(structure.size, 3)
+    for i, kind in enumerate((types.FCC, types.BCC, types.HCP)):
+        labels[structure == int(kind)] = i
+    return labels
+
+
+def analyze_case(radius):
+    work = RESULTS / f"r{radius}"
+    meta = json.loads((work / "complete.json").read_text())
+    data = load_csv(work / "tension.csv")
+    metrics = mechanical(data)
+    trajectory = work / "tension.lammpstrj"
+    if not trajectory.exists():
+        trajectory = trajectory.with_suffix(".lammpstrj.gz")
+    ptm = import_file(str(trajectory))
+    ptm.modifiers.append(PolyhedralTemplateMatchingModifier(rmsd_cutoff=0.1))
+    dxa = import_file(str(trajectory))
+    dxa.modifiers.append(DislocationAnalysisModifier(input_crystal_structure=DislocationAnalysisModifier.Lattice.FCC))
+    assert ptm.source.num_frames == dxa.source.num_frames == 101
+    rows = []
+    for frame in range(ptm.source.num_frames):
+        structure = ptm.compute(frame)
+        labels = phase_types(structure)
+        counts = np.bincount(labels, minlength=4)
+        assert len(labels) == counts.sum() == N_ATOMS
+        species = np.asarray(structure.particles["Particle Type"])
+        assert np.count_nonzero(species == 2) == meta["copper"]
+        defects = dxa.compute(frame)
+        length = float(defects.attributes["DislocationAnalysis.total_line_length"])
+        step = int(structure.attributes["Timestep"])
+        assert step == 200 * frame
+        strain = float(data["strain"][step // 10])
+        assert abs(structure.cell[2, 2] / data["Lz_A"][0] - (1 + strain)) < 1e-8
+        rows.append([step, step * 0.001, strain, *map(int, counts), *(counts / N_ATOMS),
+                     length, length / defects.cell.volume * 1e20])
+    write_csv(work / "microstructure.csv",
+              "step time_ps strain FCC_count BCC_count HCP_count Others_count FCC BCC HCP Others length_A density_m2".split(),
+              rows)
+    states = [("Sau cân bằng", 0.), ("Cực đại", metrics["peak_strain"]), ("Cuối phép kéo", 0.2)]
+    if metrics["yield_strain"] is not None:
+        states.insert(1, ("Gần điểm chảy", metrics["yield_strain"]))
+    figure, axes = plt.subplots(2, 2, figsize=(8.2, 7.6), layout="constrained")
+    legend = [plt.Line2D([], [], marker="o", color=color, linestyle="none", label=name)
+              for color, name in zip(COLORS, PHASES)]
+    for ax in axes.flat:
+        ax.set_visible(False)
+    snapshots = []
+    for ax, (title, value) in zip(axes.flat, states):
+        frame = int(np.argmin(np.abs(np.array(rows)[:, 2] - value)))
+        structure = ptm.compute(frame)
+        positions = np.asarray(structure.particles.positions)
+        cell = np.asarray(structure.cell)
+        centered = positions - (cell[:, 3] + cell[:, :3].diagonal() / 2)
+        slab = abs(centered[:, 1]) <= 1.76
+        labels = phase_types(structure)
+        ax.set_visible(True)
+        ax.scatter(centered[slab, 0], centered[slab, 2], c=np.asarray(COLORS)[labels[slab]], s=6, linewidths=0)
+        ax.set(xlim=(-35, 35), ylim=(-35, 35), xlabel="x (Å)", ylabel="z (Å)",
+               title=f"{title} · ε = {100*rows[frame][2]:.1f}%", aspect="equal")
+        snapshots.append(dict(title=title, step=rows[frame][0], strain=rows[frame][2]))
+    figure.legend(handles=legend, loc="outside lower center", ncols=4)
+    figure.savefig(FIGURES / f"structure-r{radius}.png", dpi=170)
+    plt.close(figure)
+    (work / "mechanics.json").write_text(json.dumps({**meta, **metrics, "snapshots": snapshots}, ensure_ascii=False, indent=2))
+
+
+def plot_summary():
+    eq_fig, eq_axes = plt.subplots(2, 1, figsize=(8.5, 6.5), sharex=True, layout="constrained")
+    stress_fig, stress_ax = plt.subplots(figsize=(8.5, 4.7), layout="constrained")
+    phase_fig, phase_axes = plt.subplots(2, 2, figsize=(8.5, 6), sharex=True, sharey=True, layout="constrained")
+    defect_fig, defect_axes = plt.subplots(2, 1, figsize=(8.5, 6.5), sharex=True, layout="constrained")
+    metrics = []
+    for radius, color, ax in zip(RADII, COLORS, phase_axes.flat):
+        work = RESULTS / f"r{radius}"
+        eq = load_csv(work / "equilibrium.csv")
+        tension = load_csv(work / "tension.csv")
+        phases = load_csv(work / "microstructure.csv")
+        result = json.loads((work / "mechanics.json").read_text())
+        metrics.append(result)
+        label = f"r = {radius}"
+        for eq_ax, field in zip(eq_axes, ("PE_eV", "T_K")):
+            eq_ax.plot(eq["time_ps"], eq[field], color=color, label=label, linewidth=0.85)
+        stress_ax.plot(tension["strain"], tension["stress_GPa"], color=color, label=label, linewidth=0.85)
+        for marker, suffix in (("o", "peak"), ("x", "yield")):
+            if result[f"{suffix}_strain"] is not None:
+                stress_ax.scatter(result[f"{suffix}_strain"], result[f"{suffix}_GPa"], color=color, marker=marker, s=30)
+        for name, phase_color in zip(PHASES, COLORS):
+            ax.plot(phases["time_ps"], phases[name], color=phase_color, label=name)
+        ax.set_title(label)
+        ax.yaxis.set_major_formatter(PercentFormatter(xmax=1))
+        for defect_ax, field in zip(defect_axes, ("length_A", "density_m2")):
+            defect_ax.plot(phases["strain"], phases[field], color=color, label=label)
+    for ax, title in zip(eq_axes, ("Tổng thế năng (eV)", "Nhiệt độ (K)")):
+        ax.set_ylabel(title)
+    eq_axes[0].legend(ncols=4)
+    eq_axes[1].axhline(300, linestyle=":", color="gray", linewidth=0.8)
+    eq_axes[-1].set_xlabel("Thời gian cân bằng (ps)")
+    stress_ax.set(xlabel="Biến dạng kỹ thuật", ylabel="Ứng suất kéo (GPa)")
+    stress_ax.xaxis.set_major_formatter(PercentFormatter(xmax=1))
+    stress_ax.legend()
+    phase_fig.supxlabel("Thời gian kéo (ps)")
+    phase_fig.supylabel("Tỷ phần nguyên tử")
+    phase_fig.legend(*phase_axes.flat[0].get_legend_handles_labels(), loc="outside upper center", ncols=4)
+    defect_axes[0].set_ylabel("Chiều dài đường lệch (Å)")
+    defect_axes[1].set_ylabel("Mật độ đường lệch (m⁻²)")
+    defect_axes[1].set_xlabel("Biến dạng kỹ thuật")
+    defect_axes[1].xaxis.set_major_formatter(PercentFormatter(xmax=1))
+    defect_axes[0].legend(ncols=4)
+    for figure, name in zip((eq_fig, stress_fig, phase_fig, defect_fig), ("equilibrium", "stress", "phases", "dislocations")):
+        for ax in figure.axes:
+            ax.grid(alpha=0.2)
+        figure.savefig(FIGURES / f"{name}.pdf")
+        plt.close(figure)
+    fields = ["radius", "copper", "nickel", "equilibration_ps", "stable", "average_T_K",
+              "E_GPa", "fit_r2", "yield_strain", "yield_GPa", "peak_strain", "peak_GPa", "peak_at_end"]
+    write_csv(RESULTS / "summary.csv", fields, [[case[key] for key in fields] for case in metrics])
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("case", choices=["1", "3", "5", "7", "summary"])
+    case = parser.parse_args().case
+    FIGURES.mkdir(parents=True, exist_ok=True)
+    if case == "summary":
+        plot_summary()
+    else:
+        analyze_case(int(case))

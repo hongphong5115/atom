@@ -1,0 +1,55 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=23mm]{geometry}
+\usepackage{fontspec}
+\setmainfont{Noto Serif}
+\usepackage{amsmath,graphicx,booktabs,float,hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue,urlcolor=blue}
+\graphicspath{{figures/}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\renewcommand{\figurename}{Hình}
+\renewcommand{\tablename}{Bảng}
+\newcommand{\plot}[3]{\begin{figure}[H]\centering
+\includegraphics[width=#2\linewidth]{#1}\caption{#3}\end{figure}}
+\title{Mô phỏng động lực học phân tử quá trình kéo\protect\\ composite Cu/Ni có lõi trụ Cu}
+\author{MSE3141 — Mô hình hóa và Mô phỏng vật liệu}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section{Mục tiêu và mô hình}
+
+Khảo sát ảnh hưởng của bán kính lõi Cu đến đáp ứng kéo theo trục $z$ của composite Cu/Ni ở 300 K. Mô hình ban đầu là khối mạng FCC $16^3$ ô cơ sở, gồm 16\,384 nguyên tử, với $a_0=3{,}520$ Å và kích thước hộp 56,320 Å. Tại mỗi vị trí mạng $(x,y,z)$, gán loại Cu nếu
+\[
+  (x-8a_0)^2+(z-8a_0)^2\leq (r a_0)^2,
+  \qquad r\in\{1,3,5,7\}.
+\]
+Các vị trí còn lại là Ni. Lõi xuyên suốt theo $y$ và tải kéo vuông góc với trục lõi. Cu và Ni dùng chung mạng ban đầu tại mặt phân cách, sau đó được thư giãn. Điều kiện biên tuần hoàn theo ba phương mô tả vật liệu khối. Atomsk tạo mạng ban đầu; Python gán hai loại nguyên tử; LAMMPS dùng thế EAM Cu–Ni của Onat và Durukanoğlu \cite{potential}.
+
+\section{Quy trình tính toán}
+
+\textbf{Cân bằng.} Tối thiểu hóa thế năng bằng CG. Khởi tạo vận tốc ở 300 K với hạt giống 12345. Tích phân NPT tại 300 K, điều áp độc lập ba phương về 0 bar, bước thời gian 1 fs, thời gian giảm chấn nhiệt và áp lần lượt 0,1 và 1 ps. Từ 30 ps trở đi, so sánh hai cửa sổ 5 ps liền kề. Tiêu chí dừng là nhiệt độ trung bình cửa sổ cuối nằm trong $300\pm5$ K, chênh lệch giữa hai cửa sổ không vượt 5 K, 1 meV/nguyên tử về thế năng và 0,1\% về mỗi chiều hộp. Nếu cần, tăng theo đoạn 10 ps tới 100 ps.
+
+\textbf{Kéo.} Dùng trạng thái cuối cân bằng làm mốc $L_{z,0}$. Giữ 300 K, điều áp độc lập theo $x,y$ về 0 bar và dùng \texttt{fix deform} với tốc độ biến dạng kỹ thuật $0{,}01\;\mathrm{ps}^{-1}$ ($10^{10}\;\mathrm{s}^{-1}$), có ánh xạ tọa độ theo hộp. Chạy 20 ps để đạt 20\%. Ghi nhiệt động mỗi 10 bước kéo và quỹ đạo mỗi 200 bước:
+\[
+ \varepsilon_z=(L_z-L_{z,0})/L_{z,0},\qquad
+ \sigma_z[\mathrm{GPa}]=-P_{zz}[\mathrm{bar}]/10^4 .
+\]
+$P_{zz}$ là thành phần áp suất LAMMPS tại thể tích tức thời. Độ dốc Young là hệ số hồi quy tự do hệ số chặn tại $0\leq\varepsilon_z\leq0{,}005$. Điểm chảy quy ước là giao điểm nội suy đầu tiên với đường đàn hồi dịch 0,2\%, yêu cầu năm mẫu liên tiếp ở dưới đường dịch để hạn chế giao cắt thoáng qua. Độ bền kéo được báo cáo dưới dạng ứng suất lớn nhất đo được trong khoảng khảo sát.
+
+\textbf{OVITO.} Nhận dạng môi trường nguyên tử bằng PTM với ngưỡng RMSD 0,1. Nhóm Others gồm các nguyên tử ngoài ba nhóm FCC, BCC và HCP. Dùng DXA với mạng FCC tham chiếu để đo tổng chiều dài đường lệch $L$ và mật độ $\rho=L/V$ với $V$ là thể tích hộp tức thời. Ảnh mặt cắt lấy các nguyên tử trong dải dày 3,52 Å quanh trung tâm theo $y$, chiếu lên mặt $x$–$z$.
+
+\input{observations.tex}
+
+\section{Giới hạn và khả năng tái lập}
+
+Mỗi bán kính có một quỹ đạo với cùng hạt giống. Xếp hạng giữa các mẫu chỉ mô tả bộ phép chạy này. Tốc độ biến dạng cao, kích thước hữu hạn và mặt phân cách liên tục ban đầu ảnh hưởng đến khả năng ngoại suy sang thử kéo thực nghiệm. Nhãn PTM mô tả lân cận nguyên tử. Đặc biệt, nhãn HCP có thể xuất hiện trên lỗi xếp chồng trong nền FCC; nhãn BCC hoặc Others tại vùng biến dạng lớn cần được đối chiếu với hình thái và DXA trước khi diễn giải.
+
+Các tệp CSV, log LAMMPS, restart, quỹ đạo và mã phân tích được lưu cùng báo cáo. Bố cục tham khảo báo cáo Nhóm 8 \cite{sample}.
+
+\begin{thebibliography}{9}
+\bibitem{potential} B. Onat và S. Durukanoğlu, \textit{Journal of Physics: Condensed Matter} 26, 035404 (2014).
+\bibitem{sample} Nhóm 8, \textit{Báo cáo môn học Mô hình hóa và Mô phỏng vật liệu — MSE3141}, đề số 8, PDF được cung cấp để tham khảo.
+\end{thebibliography}
+\end{document}
