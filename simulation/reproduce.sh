@@ -16,7 +16,7 @@ printf '%s\n' 1 3 5 7 | xargs -P 4 -n 1 python simulation/run.py
 # Analyze and compress trajectories before preparing GUI views.
 bash simulation/finish.sh --data-only
 python simulation/gui_views.py results/ovito-views
-bash simulation/capture_ovito.sh
+blender -b -t 4 --python-exit-code 1 --python simulation/render_views.py -- results/ovito-views report/figures/ovito-render
 
 # Build the front matter and cross-references from the generated results.
 (cd report && for pass in 1 2 3; do

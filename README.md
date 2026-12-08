@@ -20,3 +20,5 @@ Tệp `results/Bang-du-lieu-MSE3141.xlsx` tổng hợp các bảng. Các đồ t
 - [Ảnh chụp OVITO GUI và phối cảnh](report/figures/ovito-gui/) cùng [các tệp XYZ mở lại bằng OVITO](results/ovito-views/).
 - [Quy trình đầy đủ từ dữ liệu đến PDF](simulation/reproduce.sh) và [tệp input LAMMPS](simulation/in.cuni) cho một phép chạy độc lập. Để chụp lại ảnh cần OVITO Basic 3.17.2, Xvfb, xdotool và ImageMagick trên môi trường cloud đã thiết lập.
 - Logo được lấy từ [trang chính thức Đại học Bách khoa Hà Nội](https://hust.edu.vn/uploads/sys/logo-dhbk-1-02_130_191.png).
+
+Các hình phối cảnh nền trắng trong PDF được Blender Cycles dựng từ tọa độ và nhãn PTM trong các tệp XYZ của OVITO. Chạy `blender -b -t 4 --python-exit-code 1 --python simulation/render_views.py -- results/ovito-views report/figures/ovito-render` để tạo lại các ảnh. Ảnh chụp GUI gốc vẫn có trong `report/figures/ovito-gui/`.

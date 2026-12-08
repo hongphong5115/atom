@@ -43,7 +43,7 @@ def generate():
         r"\plot{equilibrium.pdf}{0.92}{Tổng thế năng và nhiệt độ trong quá trình cân bằng. Đường chấm là mức 300 K.}",
     ])
     blocks["modelresults"] = [
-        r"\plot{models-3d.pdf}{0.83}{Phối cảnh 3D từ tọa độ Atomsk. Màu vàng là Cu. Chỉ hiện một phần nguyên tử Ni ở mặt ngoài để thấy lõi.}",
+        r"\renderedmodels",
         r"\plot{models.pdf}{0.73}{Tiết diện qua tâm của bốn mô hình ban đầu. Lõi Cu xuyên theo trục $y$.}",
     ]
     unstable = [str(c["radius"]) for c in metrics if not c["stable"]]

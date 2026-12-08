@@ -1,0 +1,35 @@
+\begin{figure}[!htbp]
+\centering
+\begin{minipage}[c]{.49\linewidth}
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,>=stealth, semithick]
+  \definecolor{nifront}{HTML}{456DB0}
+  \definecolor{nitop}{HTML}{7397CF}
+  \definecolor{niside}{HTML}{345889}
+  \definecolor{cucore}{HTML}{FBC43B}
+  \fill[nitop] (0,3) -- (.95,3.9) -- (3.95,3.9) -- (3,3) -- cycle;
+  \fill[niside] (3,0) -- (3.95,.9) -- (3.95,3.9) -- (3,3) -- cycle;
+  \fill[nifront] (0,0) rectangle (3,3);
+  \fill[cucore] (1.5,1.5) circle (.76);
+  \draw[->] (1.5,1.5) -- (2.24,1.69) node[midway,above] {$r$};
+  \draw[<->] (0,-.21) -- (3,-.21) node[midway,below] {$a$};
+  \draw[<->] (4.19,.9) -- (4.19,3.9) node[midway,right] {$a$};
+  \draw[<->] (3.21,-.15) -- (4.16,.75) node[midway,below right] {$a$};
+  \draw[->] (-.65,0) -- (-.15,0) node[below] {$x$};
+  \draw[->] (-.65,0) -- (-.65,.55) node[left] {$z$};
+  \draw[->] (-.65,0) -- (-.3,.34) node[above right] {$y$};
+\end{tikzpicture}
+\end{minipage}\hfill
+\begin{minipage}[c]{.47\linewidth}
+\small
+\textbf{Vật liệu} composite Cu/Ni\par
+\textbf{Cạnh khối} $a=16$ ô cơ sở\par
+\textbf{Bán kính lõi} $r=1,3,5,7$ ô cơ sở\par
+\textbf{Phương lõi} $y$ \qquad \textbf{Phương kéo} $z$\par\smallskip
+\textcolor[HTML]{FBC43B}{\rule{1.1ex}{1.1ex}}\ Cu
+\qquad
+\textcolor[HTML]{456DB0}{\rule{1.1ex}{1.1ex}}\ Ni
+\end{minipage}
+\caption{Sơ đồ hình học vẽ lại theo hình đề bài. Mặt trước $x$–$z$ cho thấy tiết diện lõi Cu.}
+\label{fig:problem-geometry}
+\end{figure}

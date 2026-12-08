@@ -3,7 +3,7 @@
 \colorlabel{C45F1A}{BCC}\quad\colorlabel{459053}{HCP}\quad\colorlabel{72748A}{Others}}
 \newcommand{\panel}[3]{%
   \begin{minipage}[t]{0.321\linewidth}\centering
-  \includegraphics[width=\linewidth]{ovito-gui/r#1-#2-perspective.png}\par
+  \includegraphics[width=\linewidth]{ovito-render/r#1-#2.png}\par
   \footnotesize #3
   \end{minipage}}
 \newcommand{\phaseviews}[3]{%
@@ -12,5 +12,18 @@
   \panel{#1}{peak}{Gần đỉnh ứng suất: $\varepsilon_z=#3\%$}\hfill
   \panel{#1}{20pct}{Cuối phép kéo: $\varepsilon_z=20{,}0\%$}\\[2mm]
   \phaselegend
-  \caption{Phối cảnh 3D trong OVITO Basic tại các mốc biến dạng của mẫu $r=#1$.}
+  \caption{Phối cảnh 3D từ các khung đã phân loại bằng OVITO PTM của mẫu $r=#1$.}
+  \end{figure}}
+
+\newcommand{\modelpanel}[1]{%
+  \begin{minipage}[t]{0.46\linewidth}\centering
+  \includegraphics[height=.155\textheight,keepaspectratio]{ovito-render/r#1-model.png}\par
+  \footnotesize $r=#1$
+  \end{minipage}}
+\newcommand{\renderedmodels}{%
+  \begin{figure}[!htbp]\centering
+  \modelpanel{1}\hfill\modelpanel{3}\\[1mm]
+  \modelpanel{5}\hfill\modelpanel{7}\\[2mm]
+  \colorlabel{E4A11B}{Cu}\quad\colorlabel{3574A5}{Ni}
+  \caption{Phối cảnh từ tọa độ Atomsk. Chỉ hiện một phần nguyên tử Ni ở mặt ngoài để thấy lõi Cu.}
   \end{figure}}

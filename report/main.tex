@@ -2,7 +2,7 @@
 \usepackage[margin=23mm]{geometry}
 \usepackage{fontspec}
 \setmainfont{Noto Serif}
-\usepackage{amsmath,graphicx,booktabs,longtable,array,float,xcolor,fvextra,titlesec,placeins,hyperref}
+\usepackage{amsmath,graphicx,booktabs,longtable,array,float,xcolor,fvextra,tikz,titlesec,placeins,hyperref}
 \titleclass{\chapter}{straight}
 \titleformat{\chapter}{\LARGE\bfseries}{\chaptertitlename~\thechapter.}{0.65em}{}
 \titlespacing*{\chapter}{0pt}{18pt plus 4pt minus 2pt}{8pt}
@@ -49,7 +49,9 @@
 
 \chapter{Đề bài và phạm vi}
 
-Dùng phương pháp động lực học phân tử (MD) để khảo sát ảnh hưởng của bán kính lõi Cu đến đáp ứng kéo của composite Cu/Ni. Mô hình là khối Ni kích thước $16\times16\times16$ ô cơ sở, chứa lõi Cu hình trụ có tâm nằm giữa tiết diện $x$–$z$ và xuyên qua khối theo phương $y$. Xét bốn bán kính $r=1,3,5,7$ ô cơ sở.
+Dùng phương pháp động lực học phân tử (MD) để khảo sát ảnh hưởng của bán kính lõi Cu đến đáp ứng kéo của composite Cu/Ni. Mô hình là khối Ni kích thước $16\times16\times16$ ô cơ sở, chứa lõi Cu hình trụ có tâm nằm giữa tiết diện $x$–$z$ và xuyên qua khối theo phương $y$. Xét bốn bán kính $r=1,3,5,7$ ô cơ sở (Hình~\ref{fig:problem-geometry}).
+
+\input{problem-diagram.tex}
 
 \begin{enumerate}
   \setlength{\itemsep}{2pt}
@@ -60,6 +62,7 @@ Dùng phương pháp động lực học phân tử (MD) để khảo sát ảnh
   \item \textbf{Phân tích cấu trúc.} Theo dõi tỷ phần FCC, BCC, HCP và Others theo thời gian; minh họa cấu trúc tại các mốc biến dạng đặc trưng. Theo dõi sự xuất hiện, tổng chiều dài và mật độ đường lệch; đối chiếu các thay đổi này với đường ứng suất–biến dạng.
 \end{enumerate}
 
+\FloatBarrier
 \chapter{Xây dựng mô hình}
 Khảo sát ảnh hưởng của bán kính lõi Cu đến đáp ứng kéo theo trục $z$ của composite Cu/Ni ở 300 K. Mô hình ban đầu là khối mạng FCC $16^3$ ô cơ sở, gồm 16\,384 nguyên tử, với $a_0=3{,}520$ Å và kích thước hộp 56,320 Å. Tại mỗi vị trí mạng $(x,y,z)$, gán loại Cu nếu
 \[
