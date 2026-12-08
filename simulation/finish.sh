@@ -3,8 +3,8 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 QT_QPA_PLATFORM=offscreen OVITO_THREAD_COUNT=1
 
-for radius in 1 3 5 7; do
-  work="results/r$radius"
+analyze_case() {
+  local radius="$1" work="results/r$1"
   if [[ ! -f "$work/complete.json" ]]; then
     # Finalize a completed LAMMPS run before analysis.
     python simulation/run.py "$radius"
@@ -15,7 +15,9 @@ for radius in 1 3 5 7; do
   fi
   gzip -t "$work/tension.lammpstrj.gz"
   test "$(stat -c '%s' "$work/tension.lammpstrj.gz")" -lt 100000000
-done
+}
+export -f analyze_case
+printf '%s\n' 1 3 5 7 | xargs -P 4 -n 1 bash -euo pipefail -c 'analyze_case "$1"' analysis
 python simulation/analyze.py summary
 python simulation/export.py
 python simulation/report.py
