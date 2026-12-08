@@ -1,0 +1,7 @@
+r=5 equilibrium at 30 ps: stable=True, delta=[0.30031346 1.74283298 0.00386822 0.00474882 0.00281043]
+Traceback (most recent call last):
+  File "/workspace/atom/simulation/run.py", line 127, in <module>
+    
+  File "/workspace/atom/simulation/run.py", line 117, in simulate
+    
+AssertionError

@@ -1,0 +1,46 @@
+{
+  "radius": 3,
+  "copper": 1808,
+  "nickel": 14576,
+  "equilibration_ps": 30.0,
+  "stable": true,
+  "average_T_K": 299.9069649629,
+  "delta": [
+    0.48079942703998313,
+    0.45548867400793824,
+    0.0020344506479972324,
+    0.005387090781979964,
+    0.0062550839940271885
+  ],
+  "E_GPa": 123.51522642886869,
+  "intercept_GPa": 0.05178600997830633,
+  "fit_r2": 0.9227401641210389,
+  "yield_strain": 0.04471128248512212,
+  "yield_GPa": 5.327279737195537,
+  "peak_GPa": 11.8301206261,
+  "peak_strain": 0.1204,
+  "peak_at_end": false,
+  "max_density_frame_strain": 0.162,
+  "snapshots": [
+    {
+      "title": "Sau cân bằng",
+      "step": 0,
+      "strain": 0.0
+    },
+    {
+      "title": "Gần điểm chảy",
+      "step": 4400,
+      "strain": 0.044
+    },
+    {
+      "title": "Cực đại",
+      "step": 12000,
+      "strain": 0.12
+    },
+    {
+      "title": "Cuối phép kéo",
+      "step": 20000,
+      "strain": 0.2
+    }
+  ]
+}

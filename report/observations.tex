@@ -1,0 +1,81 @@
+\section{Kết quả và thảo luận}
+
+\begin{table}[H]\centering
+
+\caption{Thành phần và trạng thái cuối cân bằng. Nhiệt độ là trung bình 5 ps cuối.}
+
+\begin{tabular}{rrrrrr}\toprule
+
+$r$ & Cu & Ni & Tỷ phần Cu & Thời gian (ps) & $T$ (K)\\\midrule
+
+1 & 208 & 16176 & $1{,}27$\% & $30$ & $299{,}46$\\
+
+3 & 1808 & 14576 & $11{,}04$\% & $30$ & $299{,}91$\\
+
+5 & 5072 & 11312 & $30{,}96$\% & $30$ & $299{,}98$\\
+
+7 & 9808 & 6576 & $59{,}86$\% & $30$ & $300{,}45$\\
+
+\bottomrule\end{tabular}\end{table}
+
+\plot{models.pdf}{0.73}{Tiết diện qua tâm của bốn mô hình ban đầu. Lõi Cu xuyên theo trục $y$.}
+
+\plot{equilibrium.pdf}{0.92}{Tổng thế năng và nhiệt độ trong quá trình cân bằng. Đường chấm là mức 300 K.}
+
+Cả bốn mẫu đạt các tiêu chí ổn định giữa hai cửa sổ 5 ps cuối. Tổng thế năng phụ thuộc vào thành phần và được dùng để theo dõi sự ổn định của từng mẫu.
+
+\subsection{Đáp ứng cơ học}
+
+\plot{stress.pdf}{1}{Ứng suất kéo theo biến dạng kỹ thuật. Dấu tròn đánh dấu cực đại, dấu chéo là điểm chảy quy ước.}
+
+\begin{table}[H]\centering
+
+\caption{Cơ tính xác định từ quỹ đạo của mỗi mẫu.}
+
+\begin{tabular}{rrrrrrr}\toprule
+
+$r$ & $E$ (GPa) & $R^2$ & $\sigma_{0.2}$ (GPa) & $\varepsilon_{0.2}$ & $\sigma_{\max}$ (GPa) & $\varepsilon_{\max}$\\\midrule
+
+1 & $123{,}84$ & $0{,}968$ & $9{,}55$ & $7{,}81$\% & $13{,}25$ & $13{,}73$\%\\
+
+3 & $123{,}52$ & $0{,}923$ & $5{,}33$ & $4{,}47$\% & $11{,}83$ & $12{,}04$\%\\
+
+5 & $109{,}90$ & $0{,}988$ & $2{,}59$ & $2{,}52$\% & $9{,}98$ & $11{,}35$\%\\
+
+7 & $81{,}01$ & $0{,}944$ & $5{,}26$ & $6{,}72$\% & $7{,}76$ & $10{,}88$\%\\
+
+\bottomrule\end{tabular}\end{table}
+
+Mô-đun Young giảm theo bán kính, từ $81{,}01$ GPa ($r=7$) đến $123{,}84$ GPa ($r=1$).
+
+Ứng suất cực đại giảm theo bán kính, từ $7{,}76$ GPa ($r=7$) đến $13{,}25$ GPa ($r=1$).
+
+\subsection{Cấu trúc cục bộ và lệch mạng}
+
+\plot{phases.pdf}{1}{Tỷ phần môi trường tinh thể cục bộ theo thời gian kéo, phân loại bằng OVITO PTM.}
+
+\plot{dxa-networks.pdf}{0.88}{Hình chiếu theo trục $y$ của đường lệch ở khung có mật độ DXA lớn nhất. Màu phân biệt các đường.}
+
+\plot{dislocations.pdf}{0.94}{Tổng chiều dài và mật độ đường lệch nhận dạng bằng OVITO DXA.}
+
+\textbf{$r=1$ (208 nguyên tử Cu).} Tỷ phần FCC sau cân bằng là $100{,}0$\%, tại khung gần cực đại ứng suất là $70{,}7$\%, và tại 20\% là $48{,}0$\%. Tỷ phần HCP và BCC lớn nhất lần lượt là $19{,}1$\% và $6{,}1$\%. DXA nhận dạng đường lệch lần đầu ở $14{,}0$\%, gần cực đại ứng suất. Mật độ đường lệch cực đại là $62{,}33$ $\times 10^{16}$ m$^{-2}$.
+
+\plot{structure-r1.png}{0.74}{Bản đồ PTM trên mặt cắt giữa theo $y$ của mẫu $r=1$. Các mốc được ghép với khung quỹ đạo gần nhất.}
+
+\textbf{$r=3$ (1808 nguyên tử Cu).} Tỷ phần FCC sau cân bằng là $100{,}0$\%, tại khung gần cực đại ứng suất là $83{,}4$\%, và tại 20\% là $71{,}1$\%. Tỷ phần HCP và BCC lớn nhất lần lượt là $20{,}5$\% và $6{,}4$\%. DXA nhận dạng đường lệch lần đầu ở $12{,}4$\%, sau cực đại ứng suất. Mật độ đường lệch cực đại là $113{,}93$ $\times 10^{16}$ m$^{-2}$.
+
+\plot{structure-r3.png}{0.74}{Bản đồ PTM trên mặt cắt giữa theo $y$ của mẫu $r=3$. Các mốc được ghép với khung quỹ đạo gần nhất.}
+
+\textbf{$r=5$ (5072 nguyên tử Cu).} Tỷ phần FCC sau cân bằng là $100{,}0$\%, tại khung gần cực đại ứng suất là $79{,}0$\%, và tại 20\% là $54{,}7$\%. Tỷ phần HCP và BCC lớn nhất lần lượt là $19{,}1$\% và $7{,}5$\%. DXA nhận dạng đường lệch lần đầu ở $11{,}4$\%, gần cực đại ứng suất. Mật độ đường lệch cực đại là $64{,}53$ $\times 10^{16}$ m$^{-2}$.
+
+\plot{structure-r5.png}{0.74}{Bản đồ PTM trên mặt cắt giữa theo $y$ của mẫu $r=5$. Các mốc được ghép với khung quỹ đạo gần nhất.}
+
+\textbf{$r=7$ (9808 nguyên tử Cu).} Tỷ phần FCC sau cân bằng là $100{,}0$\%, tại khung gần cực đại ứng suất là $81{,}0$\%, và tại 20\% là $44{,}0$\%. Tỷ phần HCP và BCC lớn nhất lần lượt là $21{,}1$\% và $15{,}6$\%. DXA nhận dạng đường lệch lần đầu ở $10{,}6$\%, gần cực đại ứng suất. Mật độ đường lệch cực đại là $52{,}88$ $\times 10^{16}$ m$^{-2}$.
+
+\plot{structure-r7.png}{0.74}{Bản đồ PTM trên mặt cắt giữa theo $y$ của mẫu $r=7$. Các mốc được ghép với khung quỹ đạo gần nhất.}
+
+So sánh các mốc trên cùng trục biến dạng cho phép kiểm tra đường lệch và sự mất trật tự FCC xuất hiện trước, gần hay sau cực đại ứng suất. Độ phân giải của quỹ đạo là 0,2 điểm phần trăm biến dạng.
+
+\section{Kết luận}
+
+Trong bốn mô hình lõi Cu, ứng suất kéo cực đại thay đổi $5{,}49$ GPa giữa mẫu $r=7$ và mẫu $r=1$. Tỷ phần Cu tăng từ $1{,}27$\% lên $59{,}86$\% khi tăng bán kính từ 1 lên 7 ô cơ sở. Các bản đồ PTM và kết quả DXA cho biết thời điểm và vị trí biến dạng cục bộ trong cùng quá trình mà các đường ứng suất--biến dạng mô tả.
