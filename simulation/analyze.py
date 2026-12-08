@@ -1,6 +1,7 @@
 """Extract mechanical properties and OVITO PTM/DXA results."""
 import argparse
 import json
+from itertools import combinations, product
 from pathlib import Path
 
 import matplotlib
@@ -145,6 +146,36 @@ def plot_models():
     plt.close(fig)
 
 
+
+def plot_models_3d():
+    fig, axes = plt.subplots(2, 2, figsize=(8.2, 8.2), subplot_kw={"projection": "3d"},
+                             layout="constrained")
+    side = 16 * 3.520
+    corners = np.array(list(product((0, side), repeat=3)))
+    for radius, ax in zip(RADII, axes.flat):
+        path = RESULTS / f"r{radius}/structure.lmp"
+        atoms = np.loadtxt(path.read_text().split("Atoms # atomic", 1)[1].splitlines())
+        copper = atoms[atoms[:, 1] == 2, 2:]
+        nickel = atoms[atoms[:, 1] == 1, 2:]
+        # Draw three outer lattice planes sparsely so the core remains visible.
+        shell = (nickel[:, 0] == 0) | (nickel[:, 1] == 0) | (nickel[:, 2] == 0)
+        ax.scatter(*nickel[shell][::3].T, s=3, color="#3574a5", alpha=0.22, depthshade=False)
+        ax.scatter(*copper.T, s=2, color="#e4a11b", alpha=0.76, depthshade=False, rasterized=True)
+        for first, second in combinations(corners, 2):
+            if np.count_nonzero(first != second) == 1:
+                ax.plot(*np.stack((first, second)).T, color="#3574a5", linewidth=0.7, alpha=0.6)
+        ax.set(xlim=(0, side), ylim=(0, side), zlim=(0, side), title=f"r = {radius}",
+               xlabel="x (Å)", ylabel="y (Å)", zlabel="z (Å)")
+        ax.set_box_aspect((1, 1, 1))
+        ax.view_init(elev=23, azim=-62)
+    fig.legend(handles=[
+        plt.Line2D([], [], color="#3574a5", marker="o", linestyle="none", label="Ni (một phần mặt ngoài)"),
+        plt.Line2D([], [], color="#e4a11b", marker="o", linestyle="none", label="Cu"),
+    ], loc="outside lower center", ncols=2)
+    fig.savefig(FIGURES / "models-3d.pdf", dpi=200)
+    plt.close(fig)
+
+
 def plot_dislocation_images():
     figure, axes = plt.subplots(2, 2, figsize=(8.2, 7.5), layout="constrained")
     for radius, ax in zip(RADII, axes.flat):
@@ -167,6 +198,7 @@ def plot_dislocation_images():
 
 def plot_summary():
     plot_models()
+    plot_models_3d()
     plot_dislocation_images()
     eq_fig, eq_axes = plt.subplots(2, 1, figsize=(8.5, 6.5), sharex=True, layout="constrained")
     stress_fig, stress_ax = plt.subplots(figsize=(8.5, 4.7), layout="constrained")
