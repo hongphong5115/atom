@@ -1,10 +1,12 @@
 """Export full recorded data to Excel and supplemental LAMMPS plots."""
 import csv
+import json
 
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from openpyxl import Workbook
+from openpyxl.chart import Reference, ScatterChart, Series
 from openpyxl.styles import Font, PatternFill
 
 from analyze import COLORS, FIGURES, RADII, RESULTS, load_csv
@@ -47,6 +49,52 @@ def export_workbook():
         folder = RESULTS / f"r{radius}"
         for prefix, filename in (("CB", "equilibrium"), ("Kéo", "tension"), ("OVITO", "microstructure")):
             add_sheet(f"{prefix} r{radius}", folder / f"{filename}.csv")
+
+    mechanics = workbook.create_sheet("Tính cơ tính")
+    mechanics.append(("r", "E (GPa)", "Hệ số chặn (GPa)", "R²", "Chảy 0,2% (GPa)",
+                      "Biến dạng chảy", "Cực đại (GPa)", "Biến dạng cực đại"))
+    marks = workbook.create_sheet("Mốc ảnh PTM")
+    marks.append(("r", "Mốc", "Bước", "Thời gian (ps)", "Biến dạng kỹ thuật",
+                  "FCC", "BCC", "HCP", "Others", "Mật độ đường lệch (m⁻²)"))
+    charts = workbook.create_sheet("Đồ thị cơ học")
+    chart = ScatterChart()
+    chart.title = "Ứng suất kéo theo biến dạng"
+    chart.x_axis.title = "Biến dạng kỹ thuật"
+    chart.y_axis.title = "Ứng suất kéo (GPa)"
+    chart.x_axis.numFmt = "0%"
+    chart.width, chart.height = 25, 14
+    for radius in RADII:
+        folder = RESULTS / f"r{radius}"
+        meta = json.loads((folder / "mechanics.json").read_text())
+        mechanics.append(tuple(meta[key] for key in (
+            "radius", "E_GPa", "intercept_GPa", "fit_r2", "yield_GPa", "yield_strain", "peak_GPa", "peak_strain")))
+        data = load_csv(folder / "tension.csv")
+        calc = workbook.create_sheet(f"Offset r{radius}")
+        calc.append(("Bước", "Biến dạng", "Ứng suất (GPa)", "Hồi quy đàn hồi (GPa)",
+                     "Đường lệch 0,2% (GPa)", "Chênh ứng suất (GPa)", "Dùng hồi quy"))
+        for index, observation in enumerate(data, 2):
+            strain, stress = float(observation["strain"]), float(observation["stress_GPa"])
+            row = mechanics.max_row
+            offset = 0.002
+            calc.append((int(observation["step"]), strain, stress,
+                         f"='Tính cơ tính'!B{row}*B{index}+'Tính cơ tính'!C{row}",
+                         f"='Tính cơ tính'!B{row}*(B{index}-{offset})+'Tính cơ tính'!C{row}",
+                         f"=C{index}-E{index}", strain <= 0.005 + 1e-10))
+        tension = workbook[f"Kéo r{radius}"]
+        series = Series(Reference(tension, min_col=12, min_row=2, max_row=tension.max_row),
+                        Reference(tension, min_col=11, min_row=2, max_row=tension.max_row), title=f"r={radius}")
+        series.graphicalProperties.line.width = 16000
+        chart.series.append(series)
+        local = load_csv(folder / "microstructure.csv")
+        for state in meta["snapshots"]:
+            datum = local[state["step"] // 200]
+            marks.append((radius, state["title"], state["step"], float(datum["time_ps"]),
+                          state["strain"], *(float(datum[key]) for key in ("FCC", "BCC", "HCP", "Others", "density_m2"))))
+    charts["A1"] = "Đường ứng suất–biến dạng từ bốn bảng kéo."
+    charts.add_chart(chart, "A3")
+    guide.append(("Tính cơ tính / Offset rN", "Hệ số hồi quy, điểm chảy, cực đại và công thức đường lệch theo từng hàng."))
+    guide.append(("Mốc ảnh PTM", "Khung quỹ đạo, tỷ phần cấu trúc và mật độ đường lệch tương ứng với ảnh trong PDF."))
+    guide.append(("Đồ thị cơ học", "Biểu đồ XY dùng trực tiếp các cột biến dạng và ứng suất trong bốn bảng kéo."))
 
     for sheet in workbook:
         sheet.freeze_panes = "A2"

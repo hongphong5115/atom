@@ -3,3 +3,5 @@ __pycache__/
 report/main.log
 report/main.out
 report/main.toc
+report/main.lof
+report/main.lot

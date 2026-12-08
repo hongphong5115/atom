@@ -21,6 +21,7 @@ printf '%s\n' 1 3 5 7 | xargs -P 4 -n 1 bash -euo pipefail -c 'analyze_case "$1"
 python simulation/analyze.py summary
 python simulation/export.py
 python simulation/report.py
+if [[ "${1:-}" == "--data-only" ]]; then exit 0; fi
 (
   cd report
   xelatex -interaction=nonstopmode -halt-on-error main.tex

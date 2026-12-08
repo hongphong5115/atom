@@ -1,0 +1,28 @@
+\newcommand{\colorlabel}[2]{\textcolor[HTML]{#1}{\rule{1.2ex}{1.2ex}}\,#2}
+\newcommand{\phaselegend}{\colorlabel{3574A5}{FCC}\quad
+\colorlabel{C45F1A}{BCC}\quad\colorlabel{459053}{HCP}\quad\colorlabel{72748A}{Others}}
+\newcommand{\panel}[3]{%
+  \begin{minipage}[t]{0.485\linewidth}\centering
+  \includegraphics[width=\linewidth]{ovito-gui/r#1-#2-perspective.png}\par
+  \small #3
+  \end{minipage}}
+\newcommand{\phaseviews}[3]{%
+  \begin{figure}[H]\centering
+  \panel{#1}{yield}{Gần điểm chảy: $\varepsilon_z=#2\%$}\hfill
+  \panel{#1}{peak}{Gần đỉnh ứng suất: $\varepsilon_z=#3\%$}\\[2mm]
+  \panel{#1}{20pct}{Cuối phép kéo: $\varepsilon_z=20{,}0\%$}\\[2mm]
+  \phaselegend
+  \caption{Phối cảnh 3D trong OVITO Basic tại các mốc biến dạng của mẫu $r=#1$.}
+  \end{figure}}
+\newcommand{\fullview}[3]{%
+  \begin{minipage}[t]{0.49\linewidth}\centering
+  \includegraphics[width=\linewidth]{ovito-gui/r#1-#2.png}\par\small #3
+  \end{minipage}}
+\newcommand{\fullviews}[1]{%
+  \begin{figure}[H]\centering
+  \fullview{#1}{model}{Mô hình ban đầu}\hfill
+  \fullview{#1}{yield}{Khung gần điểm chảy}\\[3mm]
+  \fullview{#1}{peak}{Khung gần cực đại ứng suất}\hfill
+  \fullview{#1}{20pct}{Kết thúc kéo ở 20\%}\par\medskip
+  \caption{Ảnh chụp toàn cửa sổ OVITO Basic 3.17.2 cho mẫu $r=#1$.}
+  \end{figure}}

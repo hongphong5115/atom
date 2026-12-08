@@ -26,7 +26,7 @@ def scalar(value, digits=2):
 def generate():
     metrics = [json.loads((RESULTS / f"r{r}/mechanics.json").read_text()) for r in RADII]
     lines = [
-        r"\section{Kết quả và thảo luận}",
+        r"\chapter{Kết quả và thảo luận}",
         r"\begin{table}[H]\centering",
         r"\caption{Thành phần và trạng thái cuối cân bằng. Nhiệt độ là trung bình 5 ps cuối.}",
         r"\begin{tabular}{rrrrrr}\toprule",
@@ -52,7 +52,7 @@ def generate():
         lines.append("Cả bốn mẫu đạt các tiêu chí ổn định giữa hai cửa sổ 5 ps cuối. "
                      "Tổng thế năng phụ thuộc vào thành phần và được dùng để theo dõi sự ổn định của từng mẫu.")
     lines.extend([
-        r"\subsection{Đáp ứng cơ học}",
+        r"\section{Đáp ứng cơ học}",
         r"\plot{stress.pdf}{1}{Ứng suất kéo theo biến dạng kỹ thuật. Dấu tròn đánh dấu cực đại, dấu chéo là điểm chảy quy ước.}",
         r"\begin{table}[H]\centering",
         r"\caption{Cơ tính xác định từ quỹ đạo của mỗi mẫu.}",
@@ -77,7 +77,7 @@ def generate():
     if any(c["peak_at_end"] for c in metrics):
         lines.append(r"Mẫu có cực đại tại 20\% vẫn có thể đạt ứng suất lớn hơn nếu kéo tiếp.")
     lines.extend([
-        r"\subsection{Cấu trúc cục bộ và lệch mạng}",
+        r"\section{Cấu trúc cục bộ và lệch mạng}",
         r"\plot{phases.pdf}{1}{Tỷ phần môi trường tinh thể cục bộ theo thời gian kéo, phân loại bằng OVITO PTM.}",
         r"\plot{dxa-networks.pdf}{0.88}{Hình chiếu theo trục $y$ của đường lệch ở khung có mật độ DXA lớn nhất. Màu phân biệt các đường.}",
         r"\plot{dislocations.pdf}{0.94}{Tổng chiều dài và mật độ đường lệch nhận dạng bằng OVITO DXA.}",
@@ -110,7 +110,8 @@ def generate():
                      "Các mốc được ghép với khung quỹ đạo gần nhất.}")
     lines.append("So sánh các mốc trên cùng trục biến dạng cho phép kiểm tra đường lệch và sự mất trật tự FCC "
                  "xuất hiện trước, gần hay sau cực đại ứng suất. Độ phân giải của quỹ đạo là 0,2 điểm phần trăm biến dạng.")
-    lines.append(r"\section{Kết luận}")
+    lines.append(r"\input{discussion.tex}")
+    lines.append(r"\chapter{Kết luận}")
     weakest = min(metrics, key=lambda c: c["peak_GPa"])
     strongest = max(metrics, key=lambda c: c["peak_GPa"])
     swing = strongest["peak_GPa"] - weakest["peak_GPa"]
