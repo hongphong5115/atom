@@ -11,6 +11,7 @@ ROOT = Path(__file__).resolve().parents[1]
 POTENTIAL = Path(lammps.__file__).parent / "share/lammps/potentials/CuNi.eam.alloy"
 N_ATOMS = 16384
 LATTICE = 3.520
+THERMO_COLUMNS = "Step Time Temp PotEng Lx Ly Lz Pxx Pyy Pzz".split()
 
 
 def build(radius, output):
@@ -59,6 +60,13 @@ def simulate(radius):
     if (work / "complete.json").exists():
         return
     copper = build(radius, work / "structure.lmp")
+    tension_log = work / "tension.log"
+    if not tension_log.exists() or "Total wall time:" not in tension_log.read_text():
+        integrate(radius, work)
+    finalize(radius, work, copper)
+
+
+def integrate(radius, work):
     common = f"""
 units metal
 dimension 3
@@ -82,20 +90,12 @@ thermo_style custom step time temp pe lx ly lz pxx pyy pzz
 thermo_modify flush yes format float %.12g
 run 30000
 """)
-        equilibrium_columns = "Step Time Temp PotEng Lx Ly Lz Pxx Pyy Pzz".split()
         while True:
-            eq = read_thermo(work / "balance.log", equilibrium_columns)
-            end = eq[-1, 1]
-            recent = eq[(eq[:, 1] > end - 5) & (eq[:, 1] <= end), 2:7].mean(axis=0)
-            prior = eq[(eq[:, 1] > end - 10) & (eq[:, 1] <= end - 5), 2:7].mean(axis=0)
-            delta = abs(recent - prior)
-            stable = bool(abs(recent[0] - 300) <= 5 and
-                          np.all(delta <= [5, 0.001 * N_ATOMS, 0.001 * recent[2], 0.001 * recent[3], 0.001 * recent[4]]))
+            _, end, recent, delta, stable = equilibrium_status(work)
             print(f"r={radius} equilibrium at {end:g} ps: stable={stable}, delta={delta}", flush=True)
             if stable or end >= 100:
                 break
             engine.command("run 10000")
-        write_csv(work / "equilibrium.csv", "step time_ps T_K PE_eV Lx_A Ly_A Lz_A Pxx_bar Pyy_bar Pzz_bar".split(), eq)
         engine.commands_string(f"""
 write_restart {work / 'equilibrated.restart'}
 unfix balance
@@ -113,10 +113,28 @@ thermo_style custom step time temp pe lx ly lz pxx pyy pzz v_strain v_szz
 thermo_modify flush yes format float %.12g
 run 20000
 """)
-    pull = read_thermo(work / "tension.log", equilibrium_columns + ["v_strain", "v_szz"])
-    assert pull.shape == (2001, 11) and abs(pull[-1, 9] - 0.2) < 1e-8
-    assert np.allclose(pull[:, 10], -pull[:, 8] / 10000)
-    write_csv(work / "tension.csv", "step time_ps T_K PE_eV Lx_A Ly_A Lz_A Pxx_bar Pyy_bar Pzz_bar strain stress_GPa".split(), pull)
+
+
+def equilibrium_status(work):
+    eq = read_thermo(work / "balance.log", THERMO_COLUMNS)
+    end = eq[-1, 1]
+    recent = eq[(eq[:, 1] > end - 5) & (eq[:, 1] <= end), 2:7].mean(axis=0)
+    prior = eq[(eq[:, 1] > end - 10) & (eq[:, 1] <= end - 5), 2:7].mean(axis=0)
+    delta = abs(recent - prior)
+    tolerance = [5, 0.001 * N_ATOMS, *(0.001 * recent[2:])]
+    stable = bool(abs(recent[0] - 300) <= 5 and np.all(delta <= tolerance))
+    return eq, end, recent, delta, stable
+
+
+def finalize(radius, work, copper):
+    eq, end, recent, delta, stable = equilibrium_status(work)
+    pull = read_thermo(work / "tension.log", THERMO_COLUMNS + ["v_strain", "v_szz"])
+    assert pull.shape == (2001, 12) and abs(pull[-1, 10] - 0.2) < 1e-8
+    assert np.allclose(pull[:, 11], -pull[:, 9] / 10000)
+    pull[:, 1] = pull[:, 0] * 0.001
+    fields = "step time_ps T_K PE_eV Lx_A Ly_A Lz_A Pxx_bar Pyy_bar Pzz_bar"
+    write_csv(work / "equilibrium.csv", fields.split(), eq)
+    write_csv(work / "tension.csv", (fields + " strain stress_GPa").split(), pull)
     (work / "complete.json").write_text(json.dumps(dict(radius=radius, copper=copper, nickel=N_ATOMS-copper,
         equilibration_ps=end, stable=stable, average_T_K=recent[0], delta=delta.tolist()), indent=2))
 
